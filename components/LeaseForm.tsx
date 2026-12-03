@@ -1,0 +1,96 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import { paiseToRupees, rupeesToPaise, type LeaseDTO } from "@/contracts";
+import { ApiError } from "@/lib/api";
+import { Button, ErrorText, Field, Input, Textarea } from "./ui";
+
+export interface LeaseDefaults {
+  tenantEmail?: string;
+  rentPaise?: number | null;
+  depositPaise?: number | null;
+  maintenancePaise?: number | null;
+  startDate?: string;
+  months?: number | null;
+}
+
+const addMonths = (iso: string, m: number) => {
+  const d = new Date(iso);
+  d.setMonth(d.getMonth() + m);
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Create (with tenant email) or edit a draft lease. Money in rupees on screen, paise on the wire. */
+export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initial?: LeaseDTO; defaults?: LeaseDefaults; onSubmit: (b: Record<string, unknown>) => Promise<unknown>; submitLabel: string }) {
+  const [err, setErr] = useState<unknown>(null);
+  const [fe, setFe] = useState<Record<string, string[]>>({});
+  const [busy, setBusy] = useState(false);
+  const r = (p: number | null | undefined) => (p == null ? "" : String(paiseToRupees(p)));
+  const start = initial?.startDate ?? defaults?.startDate ?? new Date().toISOString().slice(0, 10);
+  const end = initial?.endDate ?? addMonths(start, defaults?.months ?? 11);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const n = (k: string) => Number(f.get(k) || 0);
+    const body: Record<string, unknown> = {
+      startDate: f.get("startDate"),
+      endDate: f.get("endDate"),
+      rentPaise: rupeesToPaise(n("rent")),
+      depositPaise: rupeesToPaise(n("deposit")),
+      maintenancePaise: rupeesToPaise(n("maintenance")),
+      rentDueDay: n("rentDueDay"),
+      noticePeriodDays: n("noticePeriodDays"),
+      lockInMonths: n("lockInMonths"),
+      escalationBps: Math.round(n("escalation") * 100),
+      lateFeeGraceDays: n("lateFeeGraceDays"),
+      lateFeePerDayPaise: rupeesToPaise(n("lateFee")),
+      repairCreditCapBps: Math.round(n("repairCap") * 100),
+      terms: f.get("terms"),
+    };
+    if (!initial) body.tenantEmail = f.get("tenantEmail");
+    setBusy(true);
+    setErr(null);
+    setFe({});
+    try {
+      await onSubmit(body);
+    } catch (e) {
+      setErr(e);
+      if (e instanceof ApiError) setFe(e.fieldErrors);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const v = initial;
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      {!initial && (
+        <Field label="Tenant email" hint="The tenant needs a HomeLedger tenant account" error={fe.tenantEmail?.[0]}>
+          <Input name="tenantEmail" type="email" required defaultValue={defaults?.tenantEmail} className="max-w-md" />
+        </Field>
+      )}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Start date" error={fe.startDate?.[0]}><Input name="startDate" type="date" required defaultValue={start} /></Field>
+        <Field label="End date" error={fe.endDate?.[0]}><Input name="endDate" type="date" required defaultValue={end} /></Field>
+        <Field label="Rent due day" hint="1 to 28" error={fe.rentDueDay?.[0]}><Input name="rentDueDay" type="number" min={1} max={28} defaultValue={v?.rentDueDay ?? 5} /></Field>
+        <Field label="Monthly rent (₹)" error={fe.rentPaise?.[0]}><Input name="rent" type="number" min={1} required defaultValue={r(v?.rentPaise ?? defaults?.rentPaise)} /></Field>
+        <Field label="Security deposit (₹)" error={fe.depositPaise?.[0]}><Input name="deposit" type="number" min={0} required defaultValue={r(v?.depositPaise ?? defaults?.depositPaise)} /></Field>
+        <Field label="Maintenance (₹/month)" error={fe.maintenancePaise?.[0]}><Input name="maintenance" type="number" min={0} defaultValue={r(v?.maintenancePaise ?? defaults?.maintenancePaise) || "0"} /></Field>
+        <Field label="Notice period (days)" error={fe.noticePeriodDays?.[0]}><Input name="noticePeriodDays" type="number" min={0} max={180} defaultValue={v?.noticePeriodDays ?? 30} /></Field>
+        <Field label="Lock-in (months)" error={fe.lockInMonths?.[0]}><Input name="lockInMonths" type="number" min={0} max={36} defaultValue={v?.lockInMonths ?? 0} /></Field>
+        <Field label="Annual escalation (%)" error={fe.escalationBps?.[0]}><Input name="escalation" type="number" step="0.01" min={0} max={50} defaultValue={(v?.escalationBps ?? 500) / 100} /></Field>
+        <Field label="Late fee (₹/day)" error={fe.lateFeePerDayPaise?.[0]}><Input name="lateFee" type="number" min={0} defaultValue={r(v?.lateFeePerDayPaise) || "0"} /></Field>
+        <Field label="Late fee grace (days)" error={fe.lateFeeGraceDays?.[0]}><Input name="lateFeeGraceDays" type="number" min={0} max={30} defaultValue={v?.lateFeeGraceDays ?? 3} /></Field>
+        <Field label="Tenant repair credit cap (% of rent)" hint="Max tenant-paid repairs deducted per month" error={fe.repairCreditCapBps?.[0]}>
+          <Input name="repairCap" type="number" min={0} max={100} defaultValue={(v?.repairCreditCapBps ?? 3000) / 100} />
+        </Field>
+      </div>
+      <Field label="Additional terms" error={fe.terms?.[0]}>
+        <Textarea name="terms" rows={5} defaultValue={v?.terms} placeholder="Anything else both sides agree to" />
+      </Field>
+      <ErrorText error={err} />
+      <Button type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel}</Button>
+    </form>
+  );
+}

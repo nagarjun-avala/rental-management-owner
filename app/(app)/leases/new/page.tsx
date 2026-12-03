@@ -1,0 +1,54 @@
+"use client";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import type { LeaseDTO } from "@/contracts";
+import { LeaseForm } from "@/components/LeaseForm";
+import { Card, ErrorText, Loading, Page, PageTitle } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useListing } from "@/lib/queries";
+
+function NewLease() {
+  const sp = useSearchParams();
+  const listingId = sp.get("listingId") ?? "";
+  const enquiryId = sp.get("enquiryId") ?? undefined;
+  const listing = useListing(listingId);
+  const router = useRouter();
+  const qc = useQueryClient();
+  if (!listingId) return <ErrorText error={new Error("Open a rent listing to create a lease")} />;
+  if (listing.isLoading) return <Loading />;
+  if (listing.error) return <ErrorText error={listing.error} />;
+  const l = listing.data!;
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <Page narrow>
+      <PageTitle title="Draft a lease" sub={`${l.title} · Saved as a draft. Review it, then send it to the tenant to accept.`} />
+      <Card>
+        <LeaseForm
+          submitLabel="Save draft lease"
+          defaults={{
+            tenantEmail: sp.get("tenantEmail") ?? "",
+            rentPaise: l.rentPaise,
+            depositPaise: l.depositPaise,
+            maintenancePaise: l.maintenancePaise,
+            startDate: l.availableFrom > today ? l.availableFrom : today,
+            months: l.minLeaseMonths,
+          }}
+          onSubmit={async (body) => {
+            const lease = await api<LeaseDTO>("/leases", { method: "POST", json: { ...body, listingId, enquiryId } });
+            qc.invalidateQueries({ queryKey: ["leases"] });
+            router.push(`/leases/${lease.id}`);
+          }}
+        />
+      </Card>
+    </Page>
+  );
+}
+
+export default function NewLeasePage() {
+  return (
+    <Suspense>
+      <NewLease />
+    </Suspense>
+  );
+}
