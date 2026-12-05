@@ -8,6 +8,11 @@ import {
   LISTING_STATUSES,
   PROPERTY_TYPES,
   SIGNUP_ROLES,
+  ADMIN_ACTIONS,
+  DISABLE_REASONS,
+  REPORT_REASONS,
+  TAKEDOWN_REASONS,
+  ADMIN_ROLES,
   TENANT_PREFERENCES,
 } from "./enums";
 
@@ -199,3 +204,73 @@ export const leaseNoticeSchema = z.object({
 });
 
 export const statusEnums = { LEASE_STATUSES, LISTING_STATUSES };
+
+// ---------- Listing reports (any signed-in user) ----------
+export const listingReportSchema = z.object({
+  reason: z.enum(REPORT_REASONS),
+  details: z.string().trim().max(1000).default(""),
+});
+export type ListingReportInput = z.infer<typeof listingReportSchema>;
+
+// ---------- Admin ----------
+const page = z.coerce.number().int().min(1).max(10_000).default(1);
+const pageSize = z.coerce.number().int().min(1).max(100).default(20);
+const note = z.string().trim().max(1000).optional();
+
+export const adminUsersQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  role: z.enum(["OWNER", "TENANT"]).optional(),
+  status: z.enum(["active", "disabled"]).optional(),
+  page,
+  pageSize,
+});
+export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>;
+
+export const adminSetActiveSchema = z.discriminatedUnion("isActive", [
+  z.object({ isActive: z.literal(false), reason: z.enum(DISABLE_REASONS), note }),
+  z.object({ isActive: z.literal(true), note }),
+]);
+export type AdminSetActiveInput = z.infer<typeof adminSetActiveSchema>;
+
+export const adminNoteSchema = z.object({ note });
+export type AdminNoteInput = z.infer<typeof adminNoteSchema>;
+
+export const ADMIN_LISTING_TABS = ["ALL", "REPORTED", "LIVE", "TAKEN_DOWN"] as const;
+export const adminListingsQuerySchema = z.object({
+  tab: z.enum(ADMIN_LISTING_TABS).default("ALL"),
+  q: z.string().trim().max(100).optional(),
+  city: z.string().trim().max(80).optional(),
+  page,
+  pageSize,
+});
+export type AdminListingsQuery = z.infer<typeof adminListingsQuerySchema>;
+
+export const adminTakedownSchema = z.object({ reason: z.enum(TAKEDOWN_REASONS), note });
+export type AdminTakedownInput = z.infer<typeof adminTakedownSchema>;
+
+export const adminAuditQuerySchema = z.object({
+  action: z.enum(ADMIN_ACTIONS).optional(),
+  adminId: z.string().max(64).optional(),
+  targetId: z.string().max(64).optional(),
+  q: z.string().trim().max(100).optional(),
+  days: z.coerce.number().int().min(1).max(3650).optional(),
+  page,
+  pageSize,
+});
+export type AdminAuditQuery = z.infer<typeof adminAuditQuerySchema>;
+
+// ---------- Admin accounts ----------
+export const adminLoginSchema = loginSchema;
+
+export const adminCreateSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().toLowerCase().email(),
+  role: z.enum(ADMIN_ROLES),
+  password: z.string().min(12, "At least 12 characters").max(128),
+});
+export type AdminCreateInput = z.infer<typeof adminCreateSchema>;
+
+export const adminUpdateSchema = z
+  .object({ role: z.enum(ADMIN_ROLES).optional(), isActive: z.boolean().optional(), note })
+  .refine((v) => v.role !== undefined || v.isActive !== undefined, "Change the role or the status");
+export type AdminUpdateInput = z.infer<typeof adminUpdateSchema>;

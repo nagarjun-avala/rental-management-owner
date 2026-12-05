@@ -35,7 +35,7 @@ export default function Listings() {
                     <td className="px-2 py-3.5">{l.kind === "RENT" ? "Rent" : "Sale"}</td>
                     <td className="tabular whitespace-nowrap px-2 py-3.5 text-right">{l.kind === "RENT" ? `${formatINR(l.rentPaise ?? 0)}/mo` : formatINR(l.salePricePaise ?? 0)}</td>
                     <td className="tabular px-2 py-3.5 text-right">{l.enquiryCount}</td>
-                    <td className="px-7 py-3.5 text-right"><Pill tone={toneFor(l.status)}>{label(l.status)}</Pill></td>
+                    <td className="px-7 py-3.5 text-right">{l.takedown ? <Pill tone="bad">Taken down</Pill> : <Pill tone={toneFor(l.status)}>{label(l.status)}</Pill>}</td>
                   </tr>
                 ))}
               </tbody>
