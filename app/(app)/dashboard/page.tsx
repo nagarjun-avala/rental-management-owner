@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR, label } from "@/contracts";
 import { OwnerScoreCard } from "@/components/OwnerScore";
-import { Avatar, Button, ButtonLink, Callout, Card, CardTitle, Empty, Page, Pill, SampleTag, type Tone } from "@/components/ui";
+import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, Pill, SampleTag, type Tone } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { DEMO_COLLECTION } from "@/lib/demo";
 import { usePortfolio, useReceivedEnquiries } from "@/lib/queries";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -18,12 +20,12 @@ const greeting = () => {
 function Kpi({ label: l, value, sub, href }: { label: string; value: React.ReactNode; sub: React.ReactNode; href?: string }) {
   const inner = (
     <>
-      <div className="text-xs font-semibold uppercase tracking-[.1em] text-muted">{l}</div>
+      <div className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">{l}</div>
       <div className="tabular mt-1.5 font-display text-[30px] font-bold leading-tight">{value}</div>
-      <div className="text-sm text-muted">{sub}</div>
+      <div className="text-sm text-muted-foreground">{sub}</div>
     </>
   );
-  const cls = "min-w-0 rounded-[14px] border border-line bg-surface px-5 py-[18px]";
+  const cls = "min-w-0 rounded-[14px] border bg-card px-5 py-[18px]";
   return href ? <Link href={href} className={`${cls} hover:border-primary`}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
@@ -72,16 +74,16 @@ export default function Portfolio() {
     <Page>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-sm text-muted">{today}</div>
+          <div className="text-sm text-muted-foreground">{today}</div>
           <h1 className="mb-1 mt-0.5 font-display text-[34px] font-bold leading-tight">{greeting()}, {user?.name.split(" ")[0]}</h1>
-          <div className="text-muted">
+          <div className="text-muted-foreground">
             {rows.length
               ? `${rows.length} ${rows.length === 1 ? "property" : "properties"}${cities.length ? ` in ${cities.slice(0, 3).join(", ")}` : ""} · ${occupied.length} let, ${rows.length - occupied.length} vacant`
               : isLoading ? " " : "Add your first property to get started."}
           </div>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <Button variant="secondary" disabled title="Reports arrive in Phase 5">Download report</Button>
+          <Button variant="outline" disabled title="Reports arrive in Phase 5">Download report</Button>
           <ButtonLink href="/properties/new">Add property</ButtonLink>
         </div>
       </div>
@@ -94,18 +96,17 @@ export default function Portfolio() {
       </div>
 
       <div className="flex flex-wrap items-stretch gap-6">
-        <Card className="flex-[1.6_1_620px]">
-          <CardTitle action={<Link href="/properties/new" className="text-sm font-semibold text-tintfg">Add property</Link>}>Your properties</CardTitle>
+        <Panel className="flex-[1.6_1_620px]">
+          <PanelTitle action={<Link href="/properties/new" className="text-sm font-semibold text-accent-foreground">Add property</Link>}>Your properties</PanelTitle>
           {rows.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] border-collapse text-sm">
-                <thead>
-                  <tr className="text-left text-xs uppercase tracking-[.08em] text-muted">
-                    <th className="py-2 font-semibold">Property</th><th className="px-2 py-2 font-semibold">Tenant</th>
-                    <th className="px-2 py-2 text-right font-semibold">Rent</th><th className="py-2 text-right font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Table className="w-full min-w-[560px]">
+                <TableHeader>
+                  <TableRow className="text-xs uppercase tracking-[.08em] hover:bg-transparent [&>th]:text-muted-foreground">
+                    <TableHead className="py-2 font-semibold px-0">Property</TableHead><TableHead className="px-2 py-2 font-semibold">Tenant</TableHead>
+                    <TableHead className="px-2 py-2 text-right font-semibold">Rent</TableHead><TableHead className="py-2 text-right font-semibold px-0">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {rows.map(({ property: p, lease, listing, occupied: occ }) => {
                     const status: [string, Tone] = occ
                       ? lease!.status === "NOTICE" ? ["Notice period", "warn"] : ["Let", "good"]
@@ -115,64 +116,63 @@ export default function Portfolio() {
                       : ["Vacant", "muted"];
                     const rent = lease?.rentPaise ?? listing?.rentPaise;
                     return (
-                      <tr key={p.id} className="border-t border-line">
-                        <td className="py-3.5"><Link href={`/properties/${p.id}`} className="font-semibold hover:text-tintfg">{p.title}</Link><div className="text-[13px] text-muted">{p.locality}, {p.city}</div></td>
-                        <td className="px-2 py-3.5">{lease ? lease.tenant.name : listing ? <span className="text-muted">{(listing as { enquiryCount?: number }).enquiryCount ?? 0} enquiries</span> : <span className="text-muted">—</span>}</td>
-                        <td className="tabular whitespace-nowrap px-2 py-3.5 text-right">{rent ? `${formatINR(rent)}${lease ? "" : " listed"}` : listing?.salePricePaise ? `${formatINR(listing.salePricePaise)} sale` : "—"}</td>
-                        <td className="whitespace-nowrap py-3.5 text-right"><Pill tone={status[1]}>{status[0]}</Pill></td>
-                      </tr>
+                      <TableRow key={p.id}>
+                        <TableCell className="py-3.5 px-0 whitespace-normal"><Link href={`/properties/${p.id}`} className="font-semibold hover:text-accent-foreground">{p.title}</Link><div className="text-[13px] text-muted-foreground">{p.locality}, {p.city}</div></TableCell>
+                        <TableCell className="px-2 py-3.5 whitespace-normal">{lease ? lease.tenant.name : listing ? <span className="text-muted-foreground">{(listing as { enquiryCount?: number }).enquiryCount ?? 0} enquiries</span> : <span className="text-muted-foreground">—</span>}</TableCell>
+                        <TableCell className="tabular whitespace-nowrap px-2 py-3.5 text-right">{rent ? `${formatINR(rent)}${lease ? "" : " listed"}` : listing?.salePricePaise ? `${formatINR(listing.salePricePaise)} sale` : "—"}</TableCell>
+                        <TableCell className="whitespace-nowrap py-3.5 text-right px-0"><Pill tone={status[1]}>{status[0]}</Pill></TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           ) : (
-            <Empty>{isLoading ? "Loading…" : <>No properties yet. <Link href="/properties/new" className="font-semibold text-tintfg">Add your first property</Link>.</>}</Empty>
+            <Empty>{isLoading ? "Loading…" : <>No properties yet. <Link href="/properties/new" className="font-semibold text-accent-foreground">Add your first property</Link>.</>}</Empty>
           )}
-        </Card>
+        </Panel>
 
-        <Card className="flex-[1_1_380px]">
-          <CardTitle action={<SampleTag phase={2} />}>Rent collected, share of rent due</CardTitle>
-          <div className="flex h-[190px] items-end gap-3.5 border-b border-line pt-2">
+        <Panel className="flex-[1_1_380px]">
+          <PanelTitle action={<SampleTag phase={2} />}>Rent collected, share of rent due</PanelTitle>
+          <div className="flex h-[190px] items-end gap-3.5 border-b pt-2">
             {DEMO_COLLECTION.map(([m, pct], i) => (
               <div key={m} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-                <span className="tabular text-xs text-muted">{pct}%</span>
-                <div className={`w-full rounded-t-md ${i === DEMO_COLLECTION.length - 1 ? "bg-bluefg" : "bg-primary"}`} style={{ height: Math.round(pct * 1.3) }} />
+                <span className="tabular text-xs text-muted-foreground">{pct}%</span>
+                <div className={`w-full rounded-t-md ${i === DEMO_COLLECTION.length - 1 ? "bg-info-fg" : "bg-primary"}`} style={{ height: Math.round(pct * 1.3) }} />
               </div>
             ))}
           </div>
-          <div className="flex gap-3.5">{DEMO_COLLECTION.map(([m]) => <div key={m} className="min-w-0 flex-1 text-center text-[13px] text-muted">{m}</div>)}</div>
+          <div className="flex gap-3.5">{DEMO_COLLECTION.map(([m]) => <div key={m} className="min-w-0 flex-1 text-center text-[13px] text-muted-foreground">{m}</div>)}</div>
           <Callout tone="muted">Monthly invoices, reminders and collection tracking arrive in Phase 2. Your current rent roll is {formatINR(rentRoll)} a month.</Callout>
-        </Card>
+        </Panel>
       </div>
 
       <div className="flex flex-wrap items-stretch gap-6">
-        <Card className="flex-[1.1_1_560px] gap-1.5">
+        <Panel className="flex-[1.1_1_560px] gap-1.5">
           <h2 className="mb-2.5 font-display text-xl font-bold">Needs your attention</h2>
           {todo.length ? (
             todo.slice(0, 6).map((t, i) => (
-              <div key={i} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-line py-3.5">
+              <div key={i} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t py-3.5">
                 <div className="min-w-0 flex-[1_1_260px]">
                   <div className="flex flex-wrap items-center gap-2"><Pill tone={t.tone} className="text-xs">{t.tag}</Pill><span className="font-semibold">{t.title}</span></div>
-                  <div className="mt-0.5 text-sm text-muted">{t.meta}</div>
+                  <div className="mt-0.5 text-sm text-muted-foreground">{t.meta}</div>
                 </div>
                 <div className="flex gap-2">
                   <ButtonLink href={t.action.href}>{t.action.label}</ButtonLink>
-                  {t.alt && <ButtonLink href={t.alt.href} variant="secondary">{t.alt.label}</ButtonLink>}
+                  {t.alt && <ButtonLink href={t.alt.href} variant="outline">{t.alt.label}</ButtonLink>}
                 </div>
               </div>
             ))
           ) : (
             <Empty>{enquiries.isLoading ? "Loading…" : "You're all caught up."}</Empty>
           )}
-        </Card>
+        </Panel>
 
-        <Card className="flex-[1_1_440px]">
+        <Panel className="flex-[1_1_440px]">
           {applicant ? (
             <>
               <div>
                 <h2 className="font-display text-xl font-bold">Applicant for {applicant.listing.title}</h2>
-                <div className="text-sm text-muted">
+                <div className="text-sm text-muted-foreground">
                   {applicantListing ? `${applicantListing.property.locality}, ${applicantListing.property.city} · ${formatINR(applicantListing.rentPaise ?? 0)} a month` : ""}
                 </div>
               </div>
@@ -180,15 +180,15 @@ export default function Portfolio() {
                 <Avatar name={applicant.fromUser.name} size={52} tone="tint" />
                 <div className="flex-[1_1_140px]">
                   <div className="font-semibold">{applicant.fromUser.name}</div>
-                  <div className="text-sm text-muted">Applied {new Date(applicant.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}{applicant.moveInDate ? ` · move-in ${new Date(applicant.moveInDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</div>
+                  <div className="text-sm text-muted-foreground">Applied {new Date(applicant.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}{applicant.moveInDate ? ` · move-in ${new Date(applicant.moveInDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</div>
                 </div>
-                <div className="text-right"><div className="font-display text-[34px] font-bold leading-none text-muted">—</div><div className="text-[13px] font-semibold text-muted">Score in Phase 4</div></div>
+                <div className="text-right"><div className="font-display text-[34px] font-bold leading-none text-muted-foreground">—</div><div className="text-[13px] font-semibold text-muted-foreground">Score in Phase 4</div></div>
               </div>
               <Callout tone="muted">&ldquo;{applicant.message}&rdquo;<div className="mt-1 text-xs">{applicant.fromUser.email}{applicant.phone ? ` · ${applicant.phone}` : ""}</div></Callout>
               <div className="flex flex-wrap gap-2.5">
                 <Button onClick={() => router.push(`/leases/new?listingId=${applicant.listingId}&enquiryId=${applicant.id}&tenantEmail=${encodeURIComponent(applicant.fromUser.email)}`)}>Approve and draft lease</Button>
-                <Button variant="secondary" disabled title="Arrives with HomeTrust in Phase 4">Ask for a guarantor</Button>
-                <Button variant="secondary" disabled={decline.isPending} onClick={() => decline.mutate(applicant.id)}>Decline</Button>
+                <Button variant="outline" disabled title="Arrives with HomeTrust in Phase 4">Ask for a guarantor</Button>
+                <Button variant="outline" disabled={decline.isPending} onClick={() => decline.mutate(applicant.id)}>Decline</Button>
               </div>
             </>
           ) : (
@@ -197,7 +197,7 @@ export default function Portfolio() {
               <Empty>No open rent applications. When a tenant applies to one of your listings, you can review them here.</Empty>
             </>
           )}
-        </Card>
+        </Panel>
       </div>
 
       <OwnerScoreCard />

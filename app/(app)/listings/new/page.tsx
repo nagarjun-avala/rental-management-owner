@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ListingDTO } from "@/contracts";
 import { ListingEditor } from "@/components/ListingEditor";
-import { ButtonLink, Card, Empty, Loading, Page, PageTitle } from "@/components/ui";
+import { ButtonLink, Panel, Empty, Loading, Page, PageTitle } from "@/components/common";
 import { api } from "@/lib/api";
 import { useProperties, useProperty } from "@/lib/queries";
 
@@ -18,10 +18,10 @@ function PickProperty() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-4">
           {props.data.items.map((p) => (
             <Link key={p.id} href={`/listings/new?propertyId=${p.id}`}>
-              <Card className="gap-1 p-5 hover:border-primary">
+              <Panel className="gap-1 p-5 hover:border-primary">
                 <div className="font-semibold">{p.title}</div>
-                <div className="text-sm text-muted">{p.bedrooms} BHK · {p.locality}, {p.city}</div>
-              </Card>
+                <div className="text-sm text-muted-foreground">{p.bedrooms} BHK · {p.locality}, {p.city}</div>
+              </Panel>
             </Link>
           ))}
         </div>

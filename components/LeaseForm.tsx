@@ -2,7 +2,10 @@
 import { useState, type FormEvent } from "react";
 import { paiseToRupees, rupeesToPaise, type LeaseDTO } from "@/contracts";
 import { ApiError } from "@/lib/api";
-import { Button, ErrorText, Field, Input, Textarea } from "./ui";
+import { ErrorText, Field } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export interface LeaseDefaults {
   tenantEmail?: string;

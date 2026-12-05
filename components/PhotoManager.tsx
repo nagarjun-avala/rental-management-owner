@@ -3,7 +3,10 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PropertyDTO } from "@/contracts";
 import { api } from "@/lib/api";
-import { Button, ErrorText } from "./ui";
+import { ErrorText } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Trash2Icon } from "lucide-react";
 
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
@@ -53,19 +56,19 @@ export function PhotoManager({ property }: { property: PropertyDTO }) {
     <div className="flex flex-col items-start gap-3">
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
         {property.photos.map((p, i) => (
-          <div key={p.id} className="group relative overflow-hidden rounded-xl border border-line">
+          <div key={p.id} className="group relative overflow-hidden rounded-xl border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.url} alt="" className="aspect-[4/3] w-full object-cover" />
-            {i === 0 && <span className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">Cover</span>}
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 px-2 py-1 text-xs text-white">
-              {i > 0 ? <button onClick={() => makeCover(p.id)}>Make cover</button> : <span />}
-              <button onClick={() => remove(p.id)}>Delete</button>
+            {i === 0 && <Badge className="absolute left-2 top-2 rounded border-0 bg-black/60 text-white">Cover</Badge>}
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 px-1 py-1">
+              {i > 0 ? <Button size="xs" variant="ghost" className="text-white hover:bg-white/20 hover:text-white" onClick={() => makeCover(p.id)}>Make cover</Button> : <span />}
+              <Button size="xs" variant="ghost" className="text-white hover:bg-white/20 hover:text-white" onClick={() => remove(p.id)}><Trash2Icon /> Delete</Button>
             </div>
           </div>
         ))}
       </div>
       <input ref={input} type="file" accept={ALLOWED.join(",")} multiple hidden onChange={(e) => e.target.files?.length && upload(e.target.files)} />
-      <Button variant="secondary" disabled={!!busy} onClick={() => input.current?.click()}>{busy ?? "Add photos"}</Button>
+      <Button variant="outline" className="bg-card" disabled={!!busy} onClick={() => input.current?.click()}>{busy ?? "Add photos"}</Button>
       <ErrorText error={err} />
     </div>
   );

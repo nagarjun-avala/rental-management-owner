@@ -4,9 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseDetails, NoticeForm } from "@/components/LeaseDetails";
 import { LeaseForm } from "@/components/LeaseForm";
-import { Button, Card, ErrorText, Loading, Page } from "@/components/ui";
+import { Panel, ErrorText, Loading, Page } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLease } from "@/lib/queries";
+import { ConfirmButton } from "@/components/confirm-button";
 
 export default function LeasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -25,22 +27,19 @@ export default function LeasePage({ params }: { params: Promise<{ id: string }> 
   if (q.isLoading) return <Loading />;
   if (q.error) return <Page><ErrorText error={q.error} /></Page>;
   const l = q.data!;
-  const go = (action: string, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return;
-    act.mutate({ action });
-  };
+  const go = (action: string) => act.mutate({ action });
 
   return (
     <Page>
       <LeaseDetails lease={l} />
       <ErrorText error={act.error} />
       {l.status === "DRAFT" && (
-        <Card>
-          <p className="text-muted">This lease is a draft. The tenant can&apos;t see it until you send it.</p>
+        <Panel>
+          <p className="text-muted-foreground">This lease is a draft. The tenant can&apos;t see it until you send it.</p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={act.isPending} onClick={() => go("send")}>Send to {l.tenant.name}</Button>
-            <Button variant="secondary" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit terms"}</Button>
-            <Button variant="danger" disabled={act.isPending} onClick={() => go("cancel", "Cancel this draft lease?")}>Cancel lease</Button>
+            <Button variant="outline" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit terms"}</Button>
+            <ConfirmButton variant="destructive-outline" disabled={act.isPending} title="Cancel this draft lease?" description="The draft is closed and can't be sent. You can draft a new lease later." confirmLabel="Cancel lease" onConfirm={() => go("cancel")}>Cancel lease</ConfirmButton>
           </div>
           {editing && (
             <LeaseForm
@@ -53,26 +52,26 @@ export default function LeasePage({ params }: { params: Promise<{ id: string }> 
               }}
             />
           )}
-        </Card>
+        </Panel>
       )}
       {l.status === "PENDING_TENANT" && (
-        <Card className="flex-row flex-wrap items-center gap-2.5">
-          <p className="mr-auto text-muted">Waiting for {l.tenant.name} to accept.</p>
-          <Button variant="secondary" disabled={act.isPending} onClick={() => go("withdraw")}>Withdraw to edit</Button>
-          <Button variant="danger" disabled={act.isPending} onClick={() => go("cancel", "Cancel this lease offer?")}>Cancel</Button>
-        </Card>
+        <Panel className="flex-row flex-wrap items-center gap-2.5">
+          <p className="mr-auto text-muted-foreground">Waiting for {l.tenant.name} to accept.</p>
+          <Button variant="outline" disabled={act.isPending} onClick={() => go("withdraw")}>Withdraw to edit</Button>
+          <ConfirmButton variant="destructive-outline" disabled={act.isPending} title="Cancel this lease offer?" description={`${l.tenant.name} will no longer be able to accept it.`} confirmLabel="Cancel offer" onConfirm={() => go("cancel")}>Cancel</ConfirmButton>
+        </Panel>
       )}
       {l.status === "ACTIVE" && (
-        <Card>
+        <Panel>
           <h2 className="font-display text-xl font-bold">Give notice to the tenant</h2>
-          <p className="text-muted">At least {l.noticePeriodDays} days, per the lease.</p>
+          <p className="text-muted-foreground">At least {l.noticePeriodDays} days, per the lease.</p>
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
-        </Card>
+        </Panel>
       )}
       {(l.status === "ACTIVE" || l.status === "NOTICE") && (
-        <Button variant="danger" disabled={act.isPending} onClick={() => go("end", "End this tenancy now? The listing will be archived so you can relist.")}>
+        <ConfirmButton variant="destructive-outline" className="self-start" disabled={act.isPending} title="End this tenancy now?" description="The listing will be archived so you can relist." confirmLabel="End tenancy" onConfirm={() => go("end")}>
           End tenancy
-        </Button>
+        </ConfirmButton>
       )}
     </Page>
   );

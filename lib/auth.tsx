@@ -32,6 +32,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready && !user) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [ready, user, router, path]);
-  if (!ready || !user) return <div className="p-10 text-center text-muted">Loading…</div>;
+  if (!ready || !user) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
   return <>{children}</>;
 }

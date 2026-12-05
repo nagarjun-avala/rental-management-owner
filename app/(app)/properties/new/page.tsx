@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PropertyDTO } from "@/contracts";
 import { PropertyForm } from "@/components/PropertyForm";
-import { Card, Page, PageTitle } from "@/components/ui";
+import { Panel, Page, PageTitle } from "@/components/common";
 import { api } from "@/lib/api";
 
 export default function NewProperty() {
@@ -12,7 +12,7 @@ export default function NewProperty() {
   return (
     <Page narrow>
       <PageTitle title="Add property" sub="The home itself. You add photos and create a rent or sale listing next." />
-      <Card>
+      <Panel>
         <PropertyForm
           submitLabel="Save property"
           onSubmit={async (body) => {
@@ -21,7 +21,7 @@ export default function NewProperty() {
             router.push(`/properties/${p.id}`);
           }}
         />
-      </Card>
+      </Panel>
     </Page>
   );
 }

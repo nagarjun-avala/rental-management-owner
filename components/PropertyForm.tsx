@@ -2,7 +2,10 @@
 import { useState, type FormEvent } from "react";
 import { FURNISHING, PROPERTY_TYPES, label, type PropertyDTO } from "@/contracts";
 import { ApiError } from "@/lib/api";
-import { Button, ErrorText, Field, Input, Select } from "./ui";
+import { ErrorText, Field } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormSelect } from "@/components/form-select";
 
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? undefined : Number(v));
 
@@ -51,9 +54,7 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
           <Input name="title" required defaultValue={v?.title} />
         </Field>
         <Field label="Type" error={fe.type?.[0]}>
-          <Select name="type" defaultValue={v?.type ?? "APARTMENT"}>
-            {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
-          </Select>
+          <FormSelect name="type" defaultValue={v?.type ?? "APARTMENT"} options={PROPERTY_TYPES.map((t) => ({ value: t, label: label(t) }))} />
         </Field>
         <Field label="Address line 1" error={fe.addressLine1?.[0]} hint="Only shown to tenants after a lease is signed">
           <Input name="addressLine1" required defaultValue={v?.addressLine1} />
@@ -81,9 +82,7 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
         <Field label="Floor" error={fe.floor?.[0]}><Input name="floor" type="number" defaultValue={v?.floor ?? ""} /></Field>
         <Field label="Total floors" error={fe.totalFloors?.[0]}><Input name="totalFloors" type="number" min={0} defaultValue={v?.totalFloors ?? ""} /></Field>
         <Field label="Furnishing" error={fe.furnishing?.[0]}>
-          <Select name="furnishing" defaultValue={v?.furnishing ?? "SEMI_FURNISHED"}>
-            {FURNISHING.map((t) => <option key={t} value={t}>{label(t)}</option>)}
-          </Select>
+          <FormSelect name="furnishing" defaultValue={v?.furnishing ?? "SEMI_FURNISHED"} options={FURNISHING.map((t) => ({ value: t, label: label(t) }))} />
         </Field>
       </div>
       <Field label="Amenities" hint="Comma separated, e.g. Lift, Parking, Power backup" error={fe.amenities?.[0]}>

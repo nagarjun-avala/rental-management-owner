@@ -6,7 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { formatINR, label, type PropertyDTO } from "@/contracts";
 import { PhotoManager } from "@/components/PhotoManager";
 import { PropertyForm } from "@/components/PropertyForm";
-import { Button, ButtonLink, Card, CardTitle, Empty, ErrorText, Loading, Page, PageTitle, Pill, toneFor } from "@/components/ui";
+import { ButtonLink, Panel, PanelTitle, Empty, ErrorText, Loading, Page, PageTitle, Pill, toneFor } from "@/components/common";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useMyListings, useProperty } from "@/lib/queries";
 
@@ -31,13 +32,13 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
   return (
     <Page>
       <PageTitle
-        eyebrow={<Link href="/dashboard" className="font-semibold text-tintfg">Portfolio</Link>}
+        eyebrow={<Link href="/dashboard" className="font-semibold text-accent-foreground">Portfolio</Link>}
         title={p.title}
         sub={`${p.addressLine1}${p.addressLine2 ? `, ${p.addressLine2}` : ""}, ${p.locality}, ${p.city} ${p.pincode}`}
-        action={<Button variant="secondary" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit details"}</Button>}
+        action={<Button variant="outline" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit details"}</Button>}
       />
       {editing ? (
-        <Card>
+        <Panel>
           <PropertyForm
             initial={p}
             submitLabel="Save changes"
@@ -48,39 +49,39 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
               setEditing(false);
             }}
           />
-        </Card>
+        </Panel>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
           {facts.map(([k, v]) => (
-            <div key={k} className="rounded-xl border border-line bg-surface px-3.5 py-3">
-              <div className="text-xs font-semibold uppercase tracking-[.08em] text-muted">{k}</div>
+            <div key={k} className="rounded-xl border bg-card px-3.5 py-3">
+              <div className="text-xs font-semibold uppercase tracking-[.08em] text-muted-foreground">{k}</div>
               <div className="font-semibold">{v}</div>
             </div>
           ))}
         </div>
       )}
-      <Card>
-        <CardTitle sub="The first photo is the cover on your listing">Photos</CardTitle>
+      <Panel>
+        <PanelTitle sub="The first photo is the cover on your listing">Photos</PanelTitle>
         <PhotoManager property={p} />
-      </Card>
-      <Card>
-        <CardTitle
+      </Panel>
+      <Panel>
+        <PanelTitle
           action={
             <div className="flex flex-wrap gap-2">
               <ButtonLink href={`/listings/new?propertyId=${id}&kind=RENT`}>List for rent</ButtonLink>
-              {p.type !== "PG_ROOM" && <ButtonLink href={`/listings/new?propertyId=${id}&kind=SALE`} variant="secondary">List for sale</ButtonLink>}
+              {p.type !== "PG_ROOM" && <ButtonLink href={`/listings/new?propertyId=${id}&kind=SALE`} variant="outline">List for sale</ButtonLink>}
             </div>
           }
         >
           Listings
-        </CardTitle>
+        </PanelTitle>
         {listings.data?.items.length ? (
           <div className="flex flex-col">
             {listings.data.items.map((l) => (
-              <Link key={l.id} href={`/listings/${l.id}`} className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3 hover:text-tintfg">
+              <Link key={l.id} href={`/listings/${l.id}`} className="flex flex-wrap items-center justify-between gap-3 border-t py-3 hover:text-accent-foreground">
                 <span>
                   <b>{l.title}</b>{" "}
-                  <span className="text-sm text-muted">· {l.kind === "RENT" ? `${formatINR(l.rentPaise ?? 0)}/mo` : formatINR(l.salePricePaise ?? 0)} · {l.enquiryCount} enquiries</span>
+                  <span className="text-sm text-muted-foreground">· {l.kind === "RENT" ? `${formatINR(l.rentPaise ?? 0)}/mo` : formatINR(l.salePricePaise ?? 0)} · {l.enquiryCount} enquiries</span>
                 </span>
                 <Pill tone={toneFor(l.status)}>{label(l.status)}</Pill>
               </Link>
@@ -89,10 +90,10 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
         ) : (
           <Empty>No listings for this property yet.</Empty>
         )}
-      </Card>
+      </Panel>
       <div className="flex flex-col items-start gap-2">
         <Button
-          variant="danger"
+          variant="destructive-outline"
           onClick={async () => {
             if (!window.confirm("Delete this property? Its listings will be archived.")) return;
             try {

@@ -1,5 +1,7 @@
 import { formatINR, label, type LeaseDTO } from "@/contracts";
-import { Card, Pill, Row, toneFor } from "./ui";
+import { Field, Panel, Pill, Row, toneFor } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -28,38 +30,38 @@ export function LeaseDetails({ lease: l }: { lease: LeaseDTO }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-sm text-muted">Lease</div>
+          <div className="text-sm text-muted-foreground">Lease</div>
           <h1 className="flex flex-wrap items-center gap-3 font-display text-[32px] font-bold leading-tight">
             {l.property.title} <Pill tone={toneFor(l.status)}>{label(l.status)}</Pill>
           </h1>
-          <div className="mt-1 text-muted">{l.property.addressLine1}, {l.property.locality}, {l.property.city}</div>
+          <div className="mt-1 text-muted-foreground">{l.property.addressLine1}, {l.property.locality}, {l.property.city}</div>
         </div>
       </div>
       <div className="flex flex-wrap items-stretch gap-6">
-        <Card className="flex-[1.3_1_460px] gap-1.5">
+        <Panel className="flex-[1.3_1_460px] gap-1.5">
           <h2 className="mb-2 font-display text-xl font-bold">Terms</h2>
           {rows.map(([k, v]) => <Row key={k} k={k} v={v} />)}
-        </Card>
-        <Card className="flex-[1_1_340px] gap-1.5">
+        </Panel>
+        <Panel className="flex-[1_1_340px] gap-1.5">
           <h2 className="mb-2 font-display text-xl font-bold">Parties</h2>
-          <Row k="Owner" v={<>{l.owner.name}<div className="text-sm text-muted">{l.owner.email}</div></>} />
-          <Row k="Tenant" v={<>{l.tenant.name}<div className="text-sm text-muted">{l.tenant.email}</div></>} />
+          <Row k="Owner" v={<>{l.owner.name}<div className="text-sm text-muted-foreground">{l.owner.email}</div></>} />
+          <Row k="Tenant" v={<>{l.tenant.name}<div className="text-sm text-muted-foreground">{l.tenant.email}</div></>} />
           <h2 className="mb-2 mt-5 font-display text-xl font-bold">Timeline</h2>
           <ol className="flex flex-col gap-3">
             {timeline.map(([t, at]) => (
               <li key={t} className="flex gap-3">
                 <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary" />
-                <span><span className="font-semibold">{t}</span><span className="block text-sm text-muted">{d(at)}</span></span>
+                <span><span className="font-semibold">{t}</span><span className="block text-sm text-muted-foreground">{d(at)}</span></span>
               </li>
             ))}
           </ol>
-        </Card>
+        </Panel>
       </div>
       {l.terms && (
-        <Card className="gap-2">
+        <Panel className="gap-2">
           <h2 className="font-display text-xl font-bold">Additional terms</h2>
           <p className="whitespace-pre-line">{l.terms}</p>
-        </Card>
+        </Panel>
       )}
     </div>
   );
@@ -76,15 +78,13 @@ export function NoticeForm({ lease, onSubmit, pending }: { lease: LeaseDTO; onSu
         onSubmit({ moveOutDate: String(f.get("moveOutDate")), reason: String(f.get("reason") || "") || undefined });
       }}
     >
-      <label className="flex flex-col gap-1 text-[13px] text-muted">
-        Move-out date
-        <input type="date" name="moveOutDate" required min={earliest} max={lease.endDate} defaultValue={earliest} className="min-h-11 rounded-[10px] border border-line bg-bg px-3 text-[15px] text-fg" />
-      </label>
-      <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[13px] text-muted">
-        Reason (optional)
-        <input name="reason" className="min-h-11 w-full rounded-[10px] border border-line bg-bg px-3 text-[15px] text-fg" />
-      </label>
-      <button disabled={pending} className="min-h-11 rounded-[10px] bg-amberbg px-5 font-semibold text-amberfg disabled:opacity-50">Give notice</button>
+      <Field label="Move-out date">
+        <Input type="date" name="moveOutDate" required min={earliest} max={lease.endDate} defaultValue={earliest} className="w-auto" />
+      </Field>
+      <Field label="Reason (optional)" className="min-w-[200px] flex-1">
+        <Input name="reason" />
+      </Field>
+      <Button type="submit" variant="warn" disabled={pending} className="px-5">Give notice</Button>
     </form>
   );
 }
