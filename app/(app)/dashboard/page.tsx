@@ -8,8 +8,7 @@ import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, Pill, Samp
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { DEMO_COLLECTION } from "@/lib/demo";
-import { usePortfolio, useReceivedEnquiries } from "@/lib/queries";
+import { usePortfolio, useReceivedEnquiries, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const greeting = () => {
@@ -35,6 +34,7 @@ export default function Portfolio() {
   const qc = useQueryClient();
   const { rows, isLoading, leases, listings } = usePortfolio();
   const enquiries = useReceivedEnquiries();
+  const summary = useRentSummary();
   const decline = useMutation({
     mutationFn: (id: string) => api(`/enquiries/${id}`, { method: "PATCH", json: { status: "REJECTED" } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["enquiries"] }),
@@ -89,7 +89,7 @@ export default function Portfolio() {
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
-        <Kpi label="Monthly rent roll" value={formatINR(rentRoll)} sub={`From ${occupied.length} active ${occupied.length === 1 ? "lease" : "leases"} · collection in Phase 2`} href="/rent" />
+        <Kpi label="Monthly rent roll" value={formatINR(rentRoll)} sub={`From ${occupied.length} active ${occupied.length === 1 ? "lease" : "leases"}${summary.data?.overdueCount ? ` · ${summary.data.overdueCount} overdue` : ""}`} href="/rent" />
         <Kpi label="Occupancy" value={`${occupied.length} of ${rows.length}`} sub={rows.length - occupied.length ? `${rows.length - occupied.length} vacant` : rows.length ? "Fully let" : "No properties yet"} />
         <Kpi label="New enquiries" value={enquiries.data ? fresh.length : "–"} sub="Across all your listings" href="/tenants" />
         <Kpi label="Open tickets" value="3" sub={<>Sample · maintenance arrives in Phase 3</>} href="/maintenance" />
@@ -132,17 +132,28 @@ export default function Portfolio() {
         </Panel>
 
         <Panel className="flex-[1_1_380px]">
-          <PanelTitle action={<SampleTag phase={2} />}>Rent collected, share of rent due</PanelTitle>
-          <div className="flex h-[190px] items-end gap-3.5 border-b pt-2">
-            {DEMO_COLLECTION.map(([m, pct], i) => (
-              <div key={m} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-                <span className="tabular text-xs text-muted-foreground">{pct}%</span>
-                <div className={`w-full rounded-t-md ${i === DEMO_COLLECTION.length - 1 ? "bg-info-fg" : "bg-primary"}`} style={{ height: Math.round(pct * 1.3) }} />
+          <PanelTitle action={<ButtonLink href="/rent" variant="outline" size="sm">Rent</ButtonLink>}>Rent collected, share of rent billed</PanelTitle>
+          {summary.data && summary.data.collection.some((c) => c.pct !== null) ? (
+            <>
+              <div className="flex h-[190px] items-end gap-3.5 border-b pt-2">
+                {summary.data.collection.map((c, i, all) => (
+                  <div key={c.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${formatINR(c.collectedPaise)} of ${formatINR(c.billedPaise)}`}>
+                    <span className="tabular text-xs text-muted-foreground">{c.pct === null ? "—" : `${c.pct}%`}</span>
+                    <div className={`w-full rounded-t-md ${i === all.length - 1 ? "bg-info-fg" : "bg-primary"}`} style={{ height: Math.max(2, Math.round((c.pct ?? 0) * 1.3)) }} />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="flex gap-3.5">{DEMO_COLLECTION.map(([m]) => <div key={m} className="min-w-0 flex-1 text-center text-[13px] text-muted-foreground">{m}</div>)}</div>
-          <Callout tone="muted">Monthly invoices, reminders and collection tracking arrive in Phase 2. Your current rent roll is {formatINR(rentRoll)} a month.</Callout>
+              <div className="flex gap-3.5">{summary.data.collection.map((c) => <div key={c.month} className="min-w-0 flex-1 text-center text-[13px] text-muted-foreground">{new Date(`${c.month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</div>)}</div>
+              <Callout tone="muted">
+                {summary.data.overdueCount
+                  ? `${formatINR(summary.data.overduePaise)} overdue on ${summary.data.overdueCount} ${summary.data.overdueCount === 1 ? "invoice" : "invoices"}.`
+                  : "Nothing overdue."}{" "}
+                This month so far: {formatINR(summary.data.collectedPaise)} of {formatINR(summary.data.billedPaise)}.
+              </Callout>
+            </>
+          ) : (
+            <Empty>{summary.isLoading ? "Loading…" : `Collection shows here once invoices go out. Your rent roll is ${formatINR(rentRoll)} a month.`}</Empty>
+          )}
         </Panel>
       </div>
 

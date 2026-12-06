@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import type { EnquiryDTO, LeaseDTO, ListingDTO, PropertyDTO } from "@/contracts";
+import type { EnquiryDTO, InvoiceFilter, InvoiceListDTO, LeaseDTO, ListingDTO, OwnerRentSummaryDTO, PayoutAccountDTO, PropertyDTO } from "@/contracts";
 import { api } from "./api";
 
 export type OwnerListing = ListingDTO & { enquiryCount: number };
@@ -33,3 +33,13 @@ export function usePortfolio() {
   });
   return { rows, isLoading: props.isLoading || listings.isLoading || leases.isLoading, leases, listings, props };
 }
+
+// ---------- Phase 2: rent ----------
+export const useInvoices = (filter: InvoiceFilter = "ALL", leaseId?: string) =>
+  useQuery({
+    queryKey: ["invoices", filter, leaseId ?? "all"],
+    queryFn: () => api<InvoiceListDTO>(`/invoices?filter=${filter}&pageSize=100${leaseId ? `&leaseId=${leaseId}` : ""}`),
+  });
+export const useRentSummary = () => useQuery({ queryKey: ["invoices", "summary"], queryFn: () => api<OwnerRentSummaryDTO>("/invoices/summary") });
+export const usePayoutAccount = () =>
+  useQuery({ queryKey: ["payout-account"], queryFn: () => api<{ account: PayoutAccountDTO | null; gateway: "MOCK" | "RAZORPAY" }>("/payout-account") });

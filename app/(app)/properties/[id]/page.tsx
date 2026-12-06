@@ -93,7 +93,7 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
       </Panel>
       <div className="flex flex-col items-start gap-2">
         <Button
-          variant="destructive"
+          variant="destructive-outline"
           onClick={async () => {
             if (!window.confirm("Delete this property? Its listings will be archived.")) return;
             try {

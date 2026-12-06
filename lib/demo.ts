@@ -1,6 +1,6 @@
 /**
  * Sample data for owner screens whose features arrive in later phases
- * (Phase 2 rent collection, Phase 3 maintenance, Phase 4 HomeTrust scores).
+ * (Phase 3 maintenance, Phase 4 HomeTrust scores). Rent collection is real since Phase 2.
  * Every screen that uses it shows a "Sample data" tag.
  */
 import type { Tone } from "@/components/common";
@@ -24,23 +24,6 @@ export const TENANT_CATEGORIES = [
   { name: "Verification", val: 100 },
   { name: "Owner ratings", val: 84 },
 ];
-export const DEMO_COLLECTION = [["Jun", 100], ["Jul", 100], ["Aug", 100], ["Sep", 95], ["Oct", 98], ["Nov", 100], ["Dec", 54]] as const;
-
-export const DEMO_INVOICES: { no: string; prop: string; tenant: string; due: string; amount: string; note: string; status: string; tone: Tone }[] = [
-  { no: "INV-1204", prop: "Lakeview Residency 304", tenant: "Aarav Mehta", due: "5 Dec", amount: "₹28,500", note: "₹30,000 less ₹1,500 repair credit", status: "Due in 2 days", tone: "info" },
-  { no: "INV-1203", prop: "Palm Court B-12", tenant: "Nisha Rao", due: "1 Dec", amount: "₹34,000", note: "Paid 1 Dec by UPI", status: "Paid", tone: "good" },
-  { no: "INV-1202", prop: "Green Arcade 2C", tenant: "Karthik S", due: "1 Dec", amount: "₹22,500", note: "Paid 2 Dec by UPI", status: "Paid", tone: "good" },
-  { no: "INV-1201", prop: "Sunrise Villas 7", tenant: "Farhan Ali", due: "1 Dec", amount: "₹48,000", note: "Reminder sent 3 Dec", status: "Overdue 2 days", tone: "bad" },
-  { no: "INV-1200", prop: "Orchid Towers 1105", tenant: "Priya N", due: "1 Dec", amount: "₹36,500", note: "Paid 1 Dec by card", status: "Paid", tone: "good" },
-];
-
-export const DEMO_RENT_RULES = [
-  ["Invoices are created", "25th of each month"],
-  ["Reminder before due date", "3 days"],
-  ["Late fee", "2% from the 8th"],
-  ["Repair credit limit", "30% of one month"],
-];
-
 type Card = { tag: string; tone: Tone; title: string; meta: string; foot: string; action: string; primary?: boolean };
 export const DEMO_BOARD: { title: string; cards: Card[] }[] = [
   { title: "New", cards: [
@@ -64,20 +47,3 @@ export const DEMO_VENDORS = [
   { name: "Sai Electricals", trade: "Electrician", jobs: "4 jobs this year" },
   { name: "CoolAir Services", trade: "AC and appliances", jobs: "3 jobs this year" },
 ];
-
-/** Months of the current lease with sample on-time status, for the tenant detail panel. */
-export function demoRentMonths(startISO: string, endISO: string) {
-  const out: { label: string; note: string; tone: "good" | "warn" | "muted" }[] = [];
-  const start = new Date(startISO);
-  const now = new Date();
-  const end = new Date(Math.min(new Date(endISO).getTime(), now.getTime()));
-  const d = new Date(start.getFullYear(), start.getMonth(), 1);
-  let i = 0;
-  while (d <= end && out.length < 12) {
-    const current = d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    out.push({ label: d.toLocaleDateString("en-IN", { month: "short" }), note: current ? "Due" : i === 6 ? "1 day late" : "On time", tone: current ? "muted" : i === 6 ? "warn" : "good" });
-    d.setMonth(d.getMonth() + 1);
-    i += 1;
-  }
-  return out;
-}

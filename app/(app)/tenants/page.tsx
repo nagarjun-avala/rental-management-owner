@@ -6,14 +6,24 @@ import { EnquiryList } from "@/components/EnquiryList";
 import { Avatar, Bar, ButtonLink, Callout, Panel, PanelTitle, Empty, Loading, Page, PageTitle, Pill, SampleTag, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { TENANT_CATEGORIES, demoRentMonths } from "@/lib/demo";
-import { useLeases, useReceivedEnquiries } from "@/lib/queries";
+import { TENANT_CATEGORIES } from "@/lib/demo";
+import { useInvoices, useLeases, useReceivedEnquiries } from "@/lib/queries";
 
 type Person = { key: string; name: string; sub: string; lease?: LeaseDTO; enquiry?: EnquiryDTO };
 const d = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 function TenantDetail({ l }: { l: LeaseDTO }) {
-  const months = demoRentMonths(l.startDate, l.endDate);
+  const invoices = useInvoices("ALL", l.id);
+  const months = (invoices.data?.items ?? [])
+    .filter((i) => i.kind === "RENT" && i.status !== "VOID")
+    .sort((a, b) => a.periodStart.localeCompare(b.periodStart))
+    .map((i) => ({
+      label: new Date(`${i.periodStart}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }),
+      note: i.status === "PAID" ? (i.paidOnTime ? "On time" : "Late") : i.displayStatus === "OVERDUE" ? "Overdue" : i.status === "PARTLY_PAID" ? "Part paid" : "Due",
+      tone: i.status === "PAID" ? (i.paidOnTime ? "good" : "warn") : i.displayStatus === "OVERDUE" ? "bad" : "muted",
+      title: `${i.number}: ${formatINR(i.totalPaise)}`,
+    }));
+  const owed = (invoices.data?.items ?? []).reduce((s, i) => s + i.outstandingPaise, 0);
   return (
     <Panel className="gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -32,17 +42,17 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
         {l.status === "NOTICE" && l.moveOutDate && <Pill tone="warn">Moves out {d(l.moveOutDate)}</Pill>}
       </div>
       <div>
-        <div className="mb-2 flex items-center justify-between"><span className="font-semibold">Rent this lease</span><SampleTag phase={2} /></div>
+        <div className="mb-2 flex items-center justify-between"><span className="font-semibold">Rent this lease</span>{owed > 0 ? <Pill tone="warn">{formatINR(owed)} unpaid</Pill> : months.length ? <Pill tone="good">All paid</Pill> : null}</div>
         {months.length ? (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(56px,1fr))] gap-2">
             {months.map((m, i) => (
-              <div key={i} className={cn("rounded-[10px] px-1 py-2 text-center text-[13px] font-semibold", m.tone === "good" ? "bg-accent text-accent-foreground" : m.tone === "warn" ? "bg-warn-bg text-warn-fg" : "bg-muted text-muted-foreground")}>
+              <div key={i} title={m.title} className={cn("rounded-[10px] px-1 py-2 text-center text-[13px] font-semibold", m.tone === "good" ? "bg-accent text-accent-foreground" : m.tone === "warn" ? "bg-warn-bg text-warn-fg" : m.tone === "bad" ? "bg-bad-bg text-bad-fg" : "bg-muted text-muted-foreground")}>
                 <div>{m.label}</div><div className="text-[11px] font-medium">{m.note}</div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-sm text-muted-foreground">The lease starts {d(l.startDate)}. Rent history appears once invoices start in Phase 2.</div>
+          <div className="text-sm text-muted-foreground">{invoices.isLoading ? "Loading…" : l.status === "PENDING_TENANT" ? "Invoices start once the tenant accepts the lease." : "No rent invoices yet. The first goes out a week before it's due."}</div>
         )}
       </div>
       <div>

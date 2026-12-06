@@ -12,10 +12,10 @@ import { api } from "@/lib/api";
 import { TENANT_APP_URL } from "@/lib/links";
 import { useListing, useListingEnquiries, useProperty } from "@/lib/queries";
 
-const ACTIONS: Partial<Record<ListingStatus, { to: ListingStatus; label: string; variant?: "outline" | "destructive" }[]>> = {
-  DRAFT: [{ to: "ACTIVE", label: "Publish listing" }, { to: "ARCHIVED", label: "Archive", variant: "destructive" }],
-  ACTIVE: [{ to: "PAUSED", label: "Pause", variant: "outline" }, { to: "ARCHIVED", label: "Archive", variant: "destructive" }],
-  PAUSED: [{ to: "ACTIVE", label: "Resume" }, { to: "ARCHIVED", label: "Archive", variant: "destructive" }],
+const ACTIONS: Partial<Record<ListingStatus, { to: ListingStatus; label: string; variant?: "outline" | "destructive-outline" }[]>> = {
+  DRAFT: [{ to: "ACTIVE", label: "Publish listing" }, { to: "ARCHIVED", label: "Archive", variant: "destructive-outline" }],
+  ACTIVE: [{ to: "PAUSED", label: "Pause", variant: "outline" }, { to: "ARCHIVED", label: "Archive", variant: "destructive-outline" }],
+  PAUSED: [{ to: "ACTIVE", label: "Resume" }, { to: "ARCHIVED", label: "Archive", variant: "destructive-outline" }],
   LET: [{ to: "ARCHIVED", label: "Archive", variant: "outline" }],
   SOLD: [{ to: "ARCHIVED", label: "Archive", variant: "outline" }],
 };

@@ -93,6 +93,9 @@ const statusTone: Record<string, Tone> = {
   ACTIVE: "good", LET: "info", SOLD: "info", PENDING_TENANT: "warn", NOTICE: "warn", NEW: "warn",
   SHORTLISTED: "good", RESPONDED: "info", REJECTED: "bad", CANCELLED: "muted", ENDED: "muted",
   DRAFT: "muted", PAUSED: "muted", ARCHIVED: "muted", CLOSED: "muted",
+  // Phase 2: invoices and payments
+  ISSUED: "info", PARTLY_PAID: "warn", PAID: "good", OVERDUE: "bad", VOID: "muted",
+  CREATED: "muted", CAPTURED: "good", CONFIRMED: "good", PENDING_CONFIRMATION: "warn", FAILED: "bad", REFUNDED: "muted",
 };
 export const toneFor = (status: string): Tone => statusTone[status] ?? "muted";
 

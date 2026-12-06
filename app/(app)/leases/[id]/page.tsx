@@ -39,7 +39,7 @@ export default function LeasePage({ params }: { params: Promise<{ id: string }> 
           <div className="flex flex-wrap gap-2">
             <Button disabled={act.isPending} onClick={() => go("send")}>Send to {l.tenant.name}</Button>
             <Button variant="outline" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit terms"}</Button>
-            <ConfirmButton variant="destructive" disabled={act.isPending} title="Cancel this draft lease?" description="The draft is closed and can't be sent. You can draft a new lease later." confirmLabel="Cancel lease" onConfirm={() => go("cancel")}>Cancel lease</ConfirmButton>
+            <ConfirmButton variant="destructive-outline" disabled={act.isPending} title="Cancel this draft lease?" description="The draft is closed and can't be sent. You can draft a new lease later." confirmLabel="Cancel lease" onConfirm={() => go("cancel")}>Cancel lease</ConfirmButton>
           </div>
           {editing && (
             <LeaseForm
