@@ -35,8 +35,16 @@ export default function Rent() {
   const [tab, setTab] = useState<InvoiceFilter>("ALL");
   const invoices = useInvoices(tab);
   const summary = useRentSummary();
-  const pendingQ = useInvoices("OPEN");
-  const toConfirm = (pendingQ.data?.items ?? []).flatMap((i) => i.payments.filter((p) => p.status === "PENDING_CONFIRMATION").map((p) => ({ p, i })));
+  // Payments waiting for confirmation sit on open invoices. On the "All" tab the list
+  // already holds every open invoice (unless it was cut at the page size), so reuse it
+  // instead of firing a second /invoices request. On "Unpaid" the query key is the same
+  // as the tab's, so React Query shares one request.
+  const allLoaded = tab === "ALL" && (!invoices.data || invoices.data.total <= invoices.data.items.length);
+  const pendingQ = useInvoices("OPEN", undefined, { enabled: !allLoaded });
+  const openItems = allLoaded
+    ? (invoices.data?.items ?? []).filter((i) => i.status === "ISSUED" || i.status === "PARTLY_PAID")
+    : (pendingQ.data?.items ?? []);
+  const toConfirm = openItems.flatMap((i) => i.payments.filter((p) => p.status === "PENDING_CONFIRMATION").map((p) => ({ p, i })));
   const month = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   const s = summary.data;
   const counts = invoices.data?.counts;

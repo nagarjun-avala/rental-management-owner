@@ -35,10 +35,11 @@ export function usePortfolio() {
 }
 
 // ---------- Phase 2: rent ----------
-export const useInvoices = (filter: InvoiceFilter = "ALL", leaseId?: string) =>
+export const useInvoices = (filter: InvoiceFilter = "ALL", leaseId?: string, opts: { enabled?: boolean } = {}) =>
   useQuery({
     queryKey: ["invoices", filter, leaseId ?? "all"],
     queryFn: () => api<InvoiceListDTO>(`/invoices?filter=${filter}&pageSize=100${leaseId ? `&leaseId=${leaseId}` : ""}`),
+    enabled: opts.enabled ?? true,
   });
 export const useRentSummary = () => useQuery({ queryKey: ["invoices", "summary"], queryFn: () => api<OwnerRentSummaryDTO>("/invoices/summary") });
 export const usePayoutAccount = () =>
