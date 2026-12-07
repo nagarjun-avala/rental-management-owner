@@ -69,3 +69,19 @@ export function TopBar({ nav, role, logoHref, right }: { nav: NavItem[]; role: s
     </header>
   );
 }
+
+/**
+ * Static stand-in for <TopBar> while it waits for the URL on dynamic routes.
+ * With cacheComponents on, usePathname() must sit inside <Suspense>; this is its fallback.
+ */
+export function TopBarFallback({ role, logoHref }: { role: string; logoHref: string }) {
+  return (
+    <header className="border-b bg-card">
+      <div className="mx-auto flex min-h-[69px] max-w-[1280px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3.5 sm:px-8">
+        <Logo href={logoHref} />
+        <div className="flex-auto" />
+        <span className="rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-[.08em] text-muted-foreground">{role}</span>
+      </div>
+    </header>
+  );
+}
