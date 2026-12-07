@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import Link from "next/link";
 import { useState } from "react";
 import { BellIcon, CheckIcon, MapPinIcon, PlusIcon, UsersIcon } from "lucide-react";
@@ -11,7 +12,7 @@ type Filter = "ALL" | "LET" | "VACANT" | "SALE";
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /** Portfolio as cards (Midnight "Your properties"): one card per property with its lease or listing. */
-export default function Properties() {
+function PropertiesView() {
   const { rows, isLoading, leases } = usePortfolio();
   const overdueInv = useInvoices("OVERDUE");
   const [filter, setFilter] = useState<Filter>("ALL");
@@ -110,5 +111,14 @@ export default function Properties() {
         </div>
       )}
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Properties() {
+  return (
+    <RequireAuth>
+      <PropertiesView />
+    </RequireAuth>
   );
 }

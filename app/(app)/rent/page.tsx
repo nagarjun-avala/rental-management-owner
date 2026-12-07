@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { useState } from "react";
 import { billingLabel, formatINR, type InvoiceFilter, type LeaseDTO } from "@/contracts";
 import { BellIcon, FileTextIcon, LandmarkIcon, WalletIcon } from "lucide-react";
@@ -28,7 +29,7 @@ function Rules({ l }: { l: LeaseDTO }) {
   );
 }
 
-export default function Rent() {
+function RentView() {
   const leases = useLeases();
   const active = (leases.data?.items ?? []).filter((l) => l.status === "ACTIVE" || l.status === "NOTICE");
   const roll = active.reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
@@ -165,5 +166,14 @@ export default function Rent() {
         </div>
       </div>
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Rent() {
+  return (
+    <RequireAuth>
+      <RentView />
+    </RequireAuth>
   );
 }

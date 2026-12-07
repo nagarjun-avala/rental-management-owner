@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PropertyDTO } from "@/contracts";
@@ -6,7 +7,7 @@ import { PropertyForm } from "@/components/PropertyForm";
 import { Panel, Page, PageTitle } from "@/components/common";
 import { api } from "@/lib/api";
 
-export default function NewProperty() {
+function NewPropertyView() {
   const router = useRouter();
   const qc = useQueryClient();
   return (
@@ -23,5 +24,14 @@ export default function NewProperty() {
         />
       </Panel>
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function NewProperty() {
+  return (
+    <RequireAuth>
+      <NewPropertyView />
+    </RequireAuth>
   );
 }

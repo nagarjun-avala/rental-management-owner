@@ -1,11 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { ShellFooter, ShellGrid, SidebarFallback, TopbarFallback } from "@/components/Shell";
 import { OwnerSidebar, OwnerTopbar } from "@/components/OwnerShell";
-import { RequireAuth } from "@/lib/auth";
 
-// cacheComponents is on: RequireAuth and the shell read the URL (usePathname), and pages like
-// /leases/[id] read params at request time, so they sit inside <Suspense>. The fallback is the
-// prerendered static shell; the signed-in app streams in after.
+// cacheComponents is on: the shell reads the URL (usePathname), and pages like /leases/[id] read
+// params at request time, so they sit inside <Suspense>. The fallback is the prerendered static shell.
+// The sign-in gate (RequireAuth) lives in each page, not here: a layout that skips {children} makes Next
+// drop the page segment and report "Could not validate that a segment in your UI has instant navigation".
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -19,16 +19,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </ShellGrid>
       }
     >
-      <RequireAuth>
-        <ShellGrid>
-          <OwnerSidebar />
-          <div className="flex min-w-0 flex-col">
-            <OwnerTopbar />
-            <main className="flex-1">{children}</main>
-            <ShellFooter />
-          </div>
-        </ShellGrid>
-      </RequireAuth>
+      <ShellGrid>
+        <OwnerSidebar />
+        <div className="flex min-w-0 flex-col">
+          <OwnerTopbar />
+          <main className="flex-1">{children}</main>
+          <ShellFooter />
+        </div>
+      </ShellGrid>
     </Suspense>
   );
 }

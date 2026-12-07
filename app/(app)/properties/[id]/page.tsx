@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import Link from "next/link";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLeases, useMyListings, useProperty } from "@/lib/queries";
 
-export default function PropertyPage({ params }: { params: Promise<{ id: string }> }) {
+function PropertyPageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const q = useProperty(id);
   const listings = useMyListings(id);
@@ -153,5 +154,14 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
         <ErrorText error={delErr} />
       </div>
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function PropertyPage(props: { params: Promise<{ id: string }> }) {
+  return (
+    <RequireAuth>
+      <PropertyPageView {...props} />
+    </RequireAuth>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -67,10 +68,19 @@ function NewListing() {
   );
 }
 
-export default function Page_() {
+function PageView() {
   return (
     <Suspense>
       <NewListing />
     </Suspense>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Page_() {
+  return (
+    <RequireAuth>
+      <PageView />
+    </RequireAuth>
   );
 }

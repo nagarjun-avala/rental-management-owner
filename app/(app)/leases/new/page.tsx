@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -45,10 +46,19 @@ function NewLease() {
   );
 }
 
-export default function NewLeasePage() {
+function NewLeasePageView() {
   return (
     <Suspense>
       <NewLease />
     </Suspense>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function NewLeasePage() {
+  return (
+    <RequireAuth>
+      <NewLeasePageView />
+    </RequireAuth>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import Link from "next/link";
 import { Suspense, use, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -141,11 +142,20 @@ function ListingPage({ id }: { id: string }) {
   );
 }
 
-export default function Page_({ params }: { params: Promise<{ id: string }> }) {
+function PageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
     <Suspense>
       <ListingPage id={id} />
     </Suspense>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Page_(props: { params: Promise<{ id: string }> }) {
+  return (
+    <RequireAuth>
+      <PageView {...props} />
+    </RequireAuth>
   );
 }

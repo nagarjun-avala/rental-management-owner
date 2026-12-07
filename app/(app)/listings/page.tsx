@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { formatINR, label } from "@/contracts";
@@ -6,7 +7,7 @@ import { ButtonLink, Panel, Empty, Page, PageTitle, Pill, toneFor } from "@/comp
 import { useMyListings } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export default function Listings() {
+function ListingsView() {
   const q = useMyListings();
   const items = q.data?.items ?? [];
   return (
@@ -47,5 +48,14 @@ export default function Listings() {
         <Empty>{q.isLoading ? "Loading…" : <>No listings yet. <Link href="/listings/new" className="font-semibold text-accent-foreground">Add your first listing</Link>.</>}</Empty>
       )}
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Listings() {
+  return (
+    <RequireAuth>
+      <ListingsView />
+    </RequireAuth>
   );
 }

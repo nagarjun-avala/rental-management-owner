@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CalendarIcon, FileTextIcon, PlusIcon, ShieldCheckIcon } from "lucide-react";
@@ -18,7 +19,7 @@ const GROUPS = {
 type Group = keyof typeof GROUPS;
 
 /** Every lease across the portfolio (Midnight "Leases"). */
-export default function Leases() {
+function LeasesView() {
   const router = useRouter();
   const leases = useLeases();
   const [group, setGroup] = useState<Group>("ALL");
@@ -84,5 +85,14 @@ export default function Leases() {
         )}
       </Panel>
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Leases() {
+  return (
+    <RequireAuth>
+      <LeasesView />
+    </RequireAuth>
   );
 }

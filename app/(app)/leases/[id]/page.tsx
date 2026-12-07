@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { use, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
@@ -10,7 +11,7 @@ import { api } from "@/lib/api";
 import { useLease } from "@/lib/queries";
 import { ConfirmButton } from "@/components/confirm-button";
 
-export default function LeasePage({ params }: { params: Promise<{ id: string }> }) {
+function LeasePageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const q = useLease(id);
   const qc = useQueryClient();
@@ -74,5 +75,14 @@ export default function LeasePage({ params }: { params: Promise<{ id: string }> 
         </ConfirmButton>
       )}
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function LeasePage(props: { params: Promise<{ id: string }> }) {
+  return (
+    <RequireAuth>
+      <LeasePageView {...props} />
+    </RequireAuth>
   );
 }

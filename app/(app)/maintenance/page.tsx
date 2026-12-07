@@ -1,9 +1,10 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import { Callout, Panel, Page, PageTitle, Pill, SampleTag } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { DEMO_BOARD, DEMO_VENDORS } from "@/lib/demo";
 
-export default function Maintenance() {
+function MaintenanceView() {
   return (
     <Page>
       <PageTitle
@@ -59,5 +60,14 @@ export default function Maintenance() {
         </Panel>
       </div>
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Maintenance() {
+  return (
+    <RequireAuth>
+      <MaintenanceView />
+    </RequireAuth>
   );
 }

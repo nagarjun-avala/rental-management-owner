@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { UserDTO } from "@/contracts";
 import { onSession, refreshSession } from "./api";
@@ -22,7 +22,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={state}>{children}</Ctx.Provider>;
 }
 
-export const useAuth = () => useContext(Ctx);
+const SIGNED_OUT_UNKNOWN: AuthState = { user: null, ready: false };
+const noopSubscribe = () => () => {};
+
+/**
+ * The session can resolve before a streamed Suspense boundary (e.g. /listings/[id]) hydrates. Reading the
+ * new value during hydration would render different HTML from the server (React #418), so components see
+ * "not ready" until they have hydrated, then the real session.
+ */
+export const useAuth = () => {
+  const state = useContext(Ctx);
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  return hydrated ? state : SIGNED_OUT_UNKNOWN;
+};
 
 /** Renders children only for a signed-in user; otherwise sends them to /login?next=... */
 export function RequireAuth({ children }: { children: ReactNode }) {

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR } from "@/contracts";
@@ -8,16 +9,21 @@ import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle,
 import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, RequireAuth } from "@/lib/auth";
 import { usePortfolio, useReceivedEnquiries, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-const greeting = () => {
-  const h = new Date().getHours();
+// Time-based text is read on the client only: the server prerender can't know the visitor's clock,
+// and rendering it there causes a hydration mismatch (React #418).
+const noop = () => () => {};
+const useClientNow = () => useSyncExternalStore(noop, () => Math.floor(Date.now() / 60_000), () => null);
+const greeting = (min: number | null) => {
+  if (min === null) return "Welcome back";
+  const h = new Date(min * 60_000).getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 
-export default function Portfolio() {
+function PortfolioView() {
   const { user } = useAuth();
   const router = useRouter();
   const qc = useQueryClient();
@@ -35,7 +41,8 @@ export default function Portfolio() {
   const applicant = (enquiries.data?.items ?? []).find((e) => e.listing.kind === "RENT" && (e.status === "NEW" || e.status === "SHORTLISTED" || e.status === "RESPONDED"));
   const applicantListing = applicant && listings.data?.items.find((l) => l.id === applicant.listingId);
   const cities = [...new Set(rows.map((r) => r.property.city))];
-  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const nowMin = useClientNow();
+  const today = nowMin === null ? "\u00a0" : new Date(nowMin * 60_000).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
 
   type Todo = { tag: string; tone: Tone; title: string; meta: string; action: { label: string; href: string }; alt?: { label: string; href: string } };
   const todo: Todo[] = [
@@ -63,7 +70,7 @@ export default function Portfolio() {
     <Page>
       <PageTitle
         eyebrow={today}
-        title={`${greeting()}, ${user?.name.split(" ")[0] ?? ""}`}
+        title={`${greeting(nowMin)}, ${user?.name.split(" ")[0] ?? ""}`}
         sub={
           rows.length
             ? `${rows.length} ${rows.length === 1 ? "property" : "properties"}${cities.length ? ` in ${cities.slice(0, 3).join(", ")}` : ""} · ${occupied.length} let, ${rows.length - occupied.length} vacant`
@@ -213,5 +220,14 @@ export default function Portfolio() {
 
       <OwnerScoreCard />
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Portfolio() {
+  return (
+    <RequireAuth>
+      <PortfolioView />
+    </RequireAuth>
   );
 }

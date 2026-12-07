@@ -1,4 +1,5 @@
 "use client";
+import { RequireAuth } from "@/lib/auth";
 import Link from "next/link";
 import { useState } from "react";
 import { formatINR, label, type EnquiryDTO, type LeaseDTO } from "@/contracts";
@@ -90,7 +91,7 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
   );
 }
 
-export default function Tenants() {
+function TenantsView() {
   const leases = useLeases();
   const enquiries = useReceivedEnquiries();
   const current = (leases.data?.items ?? []).filter((l) => ["ACTIVE", "NOTICE", "PENDING_TENANT"].includes(l.status));
@@ -157,5 +158,14 @@ export default function Tenants() {
         </Panel>
       )}
     </Page>
+  );
+}
+
+// Signed-in only. The gate sits in the page (not the layout) so Next can render and validate this segment.
+export default function Tenants() {
+  return (
+    <RequireAuth>
+      <TenantsView />
+    </RequireAuth>
   );
 }
