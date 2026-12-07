@@ -5,100 +5,108 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * HomeLedger tokens (same palette and setup as admin/) mapped onto the shadcn/ui variable names,
- * so stock shadcn components pick up the brand without edits.
+ * HomeLedger "Midnight" tokens (navy sidebar, indigo/violet accents, Plus Jakarta Sans),
+ * mapped onto the shadcn/ui variable names so stock shadcn components pick up the look without edits.
+ * Source of truth for the colours: the Midnight mockups (themes.js / dark.css in the mockup generator).
  */
 :root {
   --radius: 0.625rem;
-  --background: #f2f5f3;
-  --foreground: #10201d;
+  --background: #f3f4fa;
+  --foreground: #0d1230;
   --card: #ffffff;
-  --card-foreground: #10201d;
+  --card-foreground: #0d1230;
   --popover: #ffffff;
-  --popover-foreground: #10201d;
-  --primary: #0a6b58;
+  --popover-foreground: #0d1230;
+  --primary: #5046e5;
   --primary-foreground: #ffffff;
-  --secondary: #e7eeeb;
-  --secondary-foreground: #10201d;
-  --muted: #e7eeeb;
-  --muted-foreground: #4f625d;
-  --accent: #d8eee8;
-  --accent-foreground: #064a3c;
-  --destructive: #c0392b;
-  --border: #d5deda;
-  --input: #d5deda;
-  --ring: #0a6b58;
-  --chart-1: #0a6b58;
-  --chart-2: #1b4f9e;
-  --chart-3: #c98a12;
-  --chart-4: #9c2a22;
-  --chart-5: #4f625d;
-  --sidebar: #fbfcfb;
-  --sidebar-foreground: #10201d;
-  --sidebar-primary: #0a6b58;
+  --secondary: #eef0f6;
+  --secondary-foreground: #0d1230;
+  --muted: #eef0f6;
+  --muted-foreground: #6a7093;
+  --accent: #eeeeff;
+  --accent-foreground: #4338ca;
+  --destructive: #d02750;
+  --border: #e4e6f0;
+  --input: #d6d9e8;
+  --ring: #5046e5;
+  --chart-1: #5046e5;
+  --chart-2: #7c6bff;
+  --chart-3: #f59e0b;
+  --chart-4: #d02750;
+  --chart-5: #6a7093;
+  /* navy sidebar: same in light and dark */
+  --sidebar: #0d1230;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8b83ff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d8eee8;
-  --sidebar-accent-foreground: #064a3c;
-  --sidebar-border: #d5deda;
-  --sidebar-ring: #0a6b58;
+  --sidebar-accent: rgba(124, 107, 255, 0.2);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #8b83ff;
+  --sidebar-muted: #a3a8c9;
+  --sidebar-card: rgba(255, 255, 255, 0.06);
   /* status tints (badges, callouts) */
-  --good-bg: #d8eee8;
-  --good-fg: #064a3c;
-  --warn-bg: #fbebc8;
-  --warn-fg: #7a4f00;
-  --bad-bg: #faddd9;
-  --bad-fg: #9c2a22;
-  --info-bg: #dce8fa;
-  --info-fg: #1b4f9e;
-  --selected: #e4f3ee;
+  --good-bg: #ddf6ec;
+  --good-fg: #0e8a5f;
+  --warn-bg: #fef0d7;
+  --warn-fg: #b45309;
+  --bad-bg: #fde4ea;
+  --bad-fg: #d02750;
+  --info-bg: #e2ebff;
+  --info-fg: #2563eb;
+  --selected: #f6f6ff;
+  /* page chrome */
+  --topbar: #ffffff;
+  --table-head: #f7f8fc;
+  --line-soft: #eef0f6;
+  --shadow-card: 0 1px 2px rgba(13, 18, 48, 0.04), 0 6px 20px rgba(13, 18, 48, 0.04);
+  --teal: #5eead4;
 }
 
 .dark {
-  --background: #0c1412;
-  --foreground: #e7f0ed;
-  --card: #131e1b;
-  --card-foreground: #e7f0ed;
-  --popover: #131e1b;
-  --popover-foreground: #e7f0ed;
-  --primary: #45c9aa;
-  --primary-foreground: #06201a;
-  --secondary: #1d2c28;
-  --secondary-foreground: #e7f0ed;
-  --muted: #1d2c28;
-  --muted-foreground: #9db2ac;
-  --accent: #17342d;
-  --accent-foreground: #8fe3cc;
-  --destructive: #e5675a;
-  --border: #2b3c38;
-  --input: #2b3c38;
-  --ring: #45c9aa;
-  --chart-1: #45c9aa;
-  --chart-2: #9dc2f7;
-  --chart-3: #f2c66b;
-  --chart-4: #f5a59c;
-  --chart-5: #9db2ac;
-  --sidebar: #0f1916;
-  --sidebar-foreground: #e7f0ed;
-  --sidebar-primary: #45c9aa;
-  --sidebar-primary-foreground: #06201a;
-  --sidebar-accent: #17342d;
-  --sidebar-accent-foreground: #8fe3cc;
-  --sidebar-border: #2b3c38;
-  --sidebar-ring: #45c9aa;
-  --good-bg: #17342d;
-  --good-fg: #8fe3cc;
-  --warn-bg: #3a2d0f;
-  --warn-fg: #f2c66b;
-  --bad-bg: #40201c;
-  --bad-fg: #f5a59c;
-  --info-bg: #162b48;
-  --info-fg: #9dc2f7;
-  --selected: #15292a;
+  --background: #0a0e27;
+  --foreground: #e8eafb;
+  --card: #121735;
+  --card-foreground: #e8eafb;
+  --popover: #141a3c;
+  --popover-foreground: #e8eafb;
+  --primary: #6d63ff;
+  --primary-foreground: #ffffff;
+  --secondary: #1c2347;
+  --secondary-foreground: #e8eafb;
+  --muted: #1c2347;
+  --muted-foreground: #8a90b8;
+  --accent: rgba(124, 107, 255, 0.16);
+  --accent-foreground: #afa9ff;
+  --destructive: #fb7185;
+  --border: #232b55;
+  --input: #313a6e;
+  --ring: #7c6bff;
+  --chart-1: #7c6bff;
+  --chart-2: #afa9ff;
+  --chart-3: #fbbf24;
+  --chart-4: #fb7185;
+  --chart-5: #8a90b8;
+  --sidebar: #070a1e;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --good-bg: rgba(52, 211, 153, 0.14);
+  --good-fg: #34d399;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+  --warn-fg: #fbbf24;
+  --bad-bg: rgba(251, 113, 133, 0.14);
+  --bad-fg: #fb7185;
+  --info-bg: rgba(96, 165, 250, 0.15);
+  --info-fg: #7aa7ff;
+  --selected: rgba(124, 107, 255, 0.08);
+  --topbar: #0d1230;
+  --table-head: #171d44;
+  --line-soft: #1c2347;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02), 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -144,6 +152,13 @@
   --color-info-bg: var(--info-bg);
   --color-info-fg: var(--info-fg);
   --color-selected: var(--selected);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-card: var(--sidebar-card);
+  --color-topbar: var(--topbar);
+  --color-table-head: var(--table-head);
+  --color-line-soft: var(--line-soft);
+  --color-teal: var(--teal);
+  --shadow-card: var(--shadow-card);
 }
 
 @layer base {
@@ -158,7 +173,6 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
     font-size: 15px;
     line-height: 1.5;
   }
@@ -170,4 +184,96 @@
 
 input[type="range"] {
   accent-color: var(--primary);
+}
+
+/* ---------- Midnight extras ---------- */
+
+/* The brand mark: violet gradient tile with a soft glow. */
+.logo-mark {
+  background: linear-gradient(135deg, #7c6bff, #4f46e5);
+  box-shadow: 0 4px 14px rgba(80, 70, 229, 0.5);
+}
+
+/* Active sidebar link: violet wash with a left accent bar. */
+.side-link-on {
+  background: linear-gradient(90deg, rgba(124, 107, 255, 0.28), rgba(124, 107, 255, 0.06));
+  box-shadow: inset 3px 0 0 #8b83ff;
+  color: #fff;
+}
+
+/*
+ * The hero card (rent due, lease, score): indigo/violet gradient. Child shadcn components inherit
+ * white-on-violet colours from the overridden tokens.
+ */
+.card-feature {
+  background: radial-gradient(120% 140% at 100% 0%, #7c3aed 0%, #5046e5 40%, #1e1b6b 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 20px 40px rgba(80, 70, 229, 0.25);
+  --foreground: #fff;
+  --card-foreground: #fff;
+  --muted-foreground: rgba(255, 255, 255, 0.72);
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.24);
+  --muted: rgba(255, 255, 255, 0.16);
+  --accent: rgba(255, 255, 255, 0.12);
+  --accent-foreground: #fff;
+  --primary: var(--teal);
+  --primary-foreground: #0d1230;
+  --good-bg: rgba(94, 234, 212, 0.2);
+  --good-fg: var(--teal);
+  --card: rgba(255, 255, 255, 0.1);
+}
+
+/* Highlighted stat tile: solid navy. */
+.stat-hl {
+  background: #0d1230;
+  border-color: #0d1230;
+  color: #fff;
+  --foreground: #fff;
+  --muted-foreground: #a3a8c9;
+  --accent: rgba(139, 131, 255, 0.2);
+  --accent-foreground: #b5afff;
+}
+.dark .stat-hl {
+  background: linear-gradient(135deg, #2b2875, #1a1f4a);
+  border-color: #3b3a8f;
+}
+
+/* Violet gradient used on bars and big numbers. */
+.bar-grad {
+  background: linear-gradient(180deg, #7c6bff, #5046e5);
+}
+.text-grad {
+  background: linear-gradient(90deg, #a5b4fc, #5eead4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-slot="button"][data-variant="default"] {
+  box-shadow: 0 1px 2px rgba(13, 18, 48, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.dark [data-slot="button"][data-variant="default"] {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 18px rgba(109, 99, 255, 0.35);
+}
+
+/* Radial glows behind the navy hero and auth art panels. */
+.glow-violet {
+  background: radial-gradient(closest-side, rgba(124, 107, 255, 0.55), rgba(80, 70, 229, 0.15) 55%, transparent);
+}
+.glow-teal {
+  background: radial-gradient(closest-side, rgba(94, 234, 212, 0.3), transparent);
+}
+
+/* Primary buttons on the gradient card are white with indigo text; outline buttons go translucent. */
+.card-feature [data-slot="button"][data-variant="default"] {
+  background: #fff;
+  color: #2b2875;
+  box-shadow: none;
+}
+.card-feature [data-slot="button"][data-variant="outline"],
+.card-feature [data-slot="button"][data-variant="ghost"] {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
 }

@@ -6,7 +6,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR, label, moderationLabel, type ListingDTO, type ListingStatus } from "@/contracts";
 import { EnquiryList } from "@/components/EnquiryList";
 import { ListingEditor } from "@/components/ListingEditor";
-import { ButtonLink, Panel, PanelTitle, ErrorText, Loading, Page, PageTitle, Pill, toneFor } from "@/components/common";
+import { ArrowRightIcon } from "lucide-react";
+import { BuildingArt, ButtonLink, Panel, PanelTitle, ErrorText, Loading, Page, PageTitle, Pill, Row, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { TENANT_APP_URL } from "@/lib/links";
@@ -45,7 +46,7 @@ function ListingPage({ id }: { id: string }) {
   return (
     <Page>
       <PageTitle
-        eyebrow={<Link href="/listings" className="font-semibold text-accent-foreground">Listings</Link>}
+        eyebrow={<><Link href="/listings" className="hover:text-foreground">Listings</Link> / <span className="text-accent-foreground">{l.property.locality}</span></>}
         title={<span className="flex flex-wrap items-center gap-3">{l.title} {l.takedown ? <Pill tone="bad">Taken down</Pill> : <Pill tone={toneFor(l.status)}>{label(l.status)}</Pill>}</span>}
         sub={
           <>
@@ -55,7 +56,10 @@ function ListingPage({ id }: { id: string }) {
         }
         action={
           <>
-            {l.status === "ACTIVE" && <ButtonLink href={`${TENANT_APP_URL}/listings/${l.id}`} external variant="outline">View as tenants see it</ButtonLink>}
+            {l.status === "ACTIVE" && <ButtonLink href={`${TENANT_APP_URL}/listings/${l.id}`} external><ArrowRightIcon /> View as tenant</ButtonLink>}
+            {actions.map((a) => (
+              <Button key={a.to} variant={a.variant} disabled={status.isPending} onClick={() => status.mutate(a.to)}>{a.label}</Button>
+            ))}
             {editable && <Button variant="outline" onClick={() => setEditing((e) => !e)}>{editing ? "Close editor" : "Edit listing"}</Button>}
           </>
         }
@@ -67,16 +71,50 @@ function ListingPage({ id }: { id: string }) {
         </div>
       )}
       {publishError && !status.isSuccess && <ErrorText error={new Error(`Saved as a draft, but it couldn't be published: ${publishError}`)} />}
-      {(actions.length > 0 || !!status.error) && <Panel className="flex-row flex-wrap items-center gap-2.5 py-5">
-        {actions.map((a) => (
-          <Button key={a.to} variant={a.variant} disabled={status.isPending} onClick={() => status.mutate(a.to)}>{a.label}</Button>
-        ))}
-        {l.status === "DRAFT" && l.property.photos.length === 0 && (
-          <span className="text-sm text-warn-fg">Tip: add photos first. <Link href={`/properties/${l.property.id}`} className="font-semibold underline">Add photos</Link></span>
-        )}
-        {l.status === "LET" && <span className="text-sm text-muted-foreground">This home is let. Archive the listing when you want to list it again.</span>}
-        <div className="w-full empty:hidden"><ErrorText error={status.error} /></div>
-      </Panel>}
+      {(l.status === "DRAFT" && l.property.photos.length === 0) || l.status === "LET" || status.error ? (
+        <div className="flex flex-col gap-2">
+          {l.status === "DRAFT" && l.property.photos.length === 0 && (
+            <span className="text-sm text-warn-fg">Tip: add photos first. <Link href={`/properties/${l.property.id}`} className="font-semibold underline">Add photos</Link></span>
+          )}
+          {l.status === "LET" && <span className="text-sm text-muted-foreground">This home is let. Archive the listing when you want to list it again.</span>}
+          <ErrorText error={status.error} />
+        </div>
+      ) : null}
+      {!editing && (
+        <div className="grid items-stretch gap-5 lg:grid-cols-[1fr_1.4fr]">
+          <Panel className="card-feature">
+            <div className="grid gap-5 sm:grid-cols-[0.9fr_1.1fr]">
+              {l.property.photos[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={l.property.photos[0].url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+              ) : (
+                <BuildingArt seed={l.property.id} className="aspect-[4/3] rounded-xl" />
+              )}
+              <div>
+                {(l.kind === "RENT"
+                  ? [["Rent", `${formatINR(l.rentPaise ?? 0)} /month`], ["Deposit", formatINR(l.depositPaise ?? 0)], ["Available", new Date(l.availableFrom).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })], ["Preferred", label(l.preferredTenants ?? "ANY")], ["Min. lease", `${l.minLeaseMonths} months`]]
+                  : [["Asking", formatINR(l.salePricePaise ?? 0)], ["Negotiable", l.priceNegotiable ? "Yes" : "No"], ["Possession", new Date(l.availableFrom).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })]]
+                ).map(([k, v]) => <Row key={k} k={k} v={v} />)}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[label(l.property.furnishing), `${l.property.bedrooms} BHK`, l.property.areaSqft ? `${l.property.areaSqft.toLocaleString("en-IN")} sq ft` : null].filter(Boolean).map((c) => (
+                <span key={c as string} className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{c}</span>
+              ))}
+            </div>
+          </Panel>
+          <Panel>
+            <PanelTitle sub="What tenants read on the listing">About this listing</PanelTitle>
+            <p className="whitespace-pre-line">{l.description || <span className="text-muted-foreground">No description yet.</span>}</p>
+            {l.houseRules.length > 0 && (
+              <div>
+                <div className="mb-1 text-[13px] font-semibold text-foreground/85">House rules</div>
+                {l.houseRules.map((r) => <Row key={r} k={r} v="" />)}
+              </div>
+            )}
+          </Panel>
+        </div>
+      )}
       {editing && property.data && (
         <ListingEditor
           mode="edit"

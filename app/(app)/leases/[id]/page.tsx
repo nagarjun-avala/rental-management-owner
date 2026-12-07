@@ -63,7 +63,7 @@ export default function LeasePage({ params }: { params: Promise<{ id: string }> 
       )}
       {l.status === "ACTIVE" && (
         <Panel>
-          <h2 className="font-display text-xl font-bold">Give notice to the tenant</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Give notice to the tenant</h2>
           <p className="text-muted-foreground">At least {l.noticePeriodDays} days, per the lease.</p>
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
         </Panel>

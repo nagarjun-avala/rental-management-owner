@@ -3,12 +3,12 @@ import { Bar, Panel, PanelTitle, Gauge, SampleTag, scoreBand } from "@/component
 
 export function OwnerScoreCard() {
   return (
-    <Panel className="gap-5">
+    <Panel id="hometrust" className="scroll-mt-24 gap-5">
       <PanelTitle action={<SampleTag phase={4} />}>Your HomeTrust score as an owner</PanelTitle>
       <div className="flex flex-wrap items-center gap-8">
         <div className="flex flex-[0_0_220px] flex-col items-center gap-1">
           <Gauge score={DEMO_OWNER_SCORE} />
-          <div className="rounded-full bg-accent px-3.5 py-1 font-semibold text-accent-foreground">{scoreBand(DEMO_OWNER_SCORE)}</div>
+          <div className="rounded-full bg-good-bg px-3 py-1 text-xs font-semibold text-good-fg">{scoreBand(DEMO_OWNER_SCORE)}</div>
           <div className="text-sm text-muted-foreground">+6 in the last 3 months</div>
         </div>
         <div className="grid min-w-0 flex-[1_1_480px] grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-3">

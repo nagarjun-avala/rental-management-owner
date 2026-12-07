@@ -30,7 +30,7 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
         <div className="flex items-center gap-4">
           <Avatar name={l.tenant.name} size={60} tone="tint" />
           <div>
-            <h2 className="font-display text-2xl font-bold">{l.tenant.name}</h2>
+            <h2 className="font-display text-[22px] font-bold tracking-[-.02em]">{l.tenant.name}</h2>
             <div className="text-sm text-muted-foreground">{l.property.title} · Lease {d(l.startDate)} to {d(l.endDate)} · Deposit {formatINR(l.depositPaise)}</div>
           </div>
         </div>
@@ -78,7 +78,7 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
         <div className="flex items-center gap-4">
           <Avatar name={e.fromUser.name} size={60} tone="tint" />
           <div>
-            <h2 className="font-display text-2xl font-bold">{e.fromUser.name}</h2>
+            <h2 className="font-display text-[22px] font-bold tracking-[-.02em]">{e.fromUser.name}</h2>
             <div className="text-sm text-muted-foreground">Applicant for {e.listing.title} · {e.fromUser.email}{e.phone ? ` · ${e.phone}` : ""}</div>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function Tenants() {
   if (leases.isLoading || enquiries.isLoading) return <Loading />;
   return (
     <Page>
-      <PageTitle title="Tenants" sub={`${current.filter((l) => l.status !== "PENDING_TENANT").length} current ${current.length === 1 ? "tenant" : "tenants"} · ${applicants.length} open ${applicants.length === 1 ? "applicant" : "applicants"}`} />
+      <PageTitle eyebrow="Tenants" title="Tenants" sub={`${current.filter((l) => l.status !== "PENDING_TENANT").length} current ${current.length === 1 ? "tenant" : "tenants"} · ${applicants.length} open ${applicants.length === 1 ? "applicant" : "applicants"}`} />
       <div className="flex flex-wrap items-start gap-6">
         <Panel className="flex-[0_1_380px] gap-1 p-5">
           <h2 className="mx-2 mb-2.5 mt-1 font-display text-lg font-bold">People</h2>
@@ -147,7 +147,7 @@ export default function Tenants() {
 
       {past.length > 0 && (
         <Panel className="gap-1">
-          <h2 className="mb-2 font-display text-xl font-bold">Past and draft leases</h2>
+          <h2 className="mb-2 font-display text-[16.5px] font-bold tracking-[-.02em]">Past and draft leases</h2>
           {past.map((l) => (
             <Link key={l.id} href={`/leases/${l.id}`} className="flex flex-wrap items-center justify-between gap-3 border-t py-3 hover:text-accent-foreground">
               <span><b>{l.property.title}</b> <span className="text-muted-foreground">· {l.tenant.name} · {d(l.startDate)} to {d(l.endDate)}</span></span>

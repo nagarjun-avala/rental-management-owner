@@ -13,13 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-const STEPS = [
-  { k: "Make your account", v: "Choose tenant or owner. You can add the other role later." },
-  { k: "Verify who you are", v: "ID, plus income proof or references for tenants, or ownership papers for owners." },
-  { k: "Start renting or listing", v: "Search homes with your score beside each minimum, or publish your first listing." },
-];
-
-/** Sign-up / sign-in screen from the design. Each app signs up its own role; the other role links to the other app. */
+/** Sign-up / sign-in screen (Midnight split layout: navy art panel + form). Each app signs up its own role; the other role links to the other app. */
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const next = useSearchParams().get("next") || "/dashboard";
@@ -54,51 +48,66 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     }
   }
 
-  const roleBtn = (label: string, on: boolean, href?: string) =>
-    on ? (
-      <span aria-current="true" className="flex min-h-14 flex-1 items-center justify-center rounded-xl border-2 border-primary bg-accent font-semibold text-accent-foreground">{label}</span>
-    ) : (
-      <a href={href} className="flex min-h-14 flex-1 items-center justify-center rounded-xl border bg-card font-semibold text-foreground hover:bg-muted">{label}</a>
-    );
+  const art = isOwner
+    ? { head: "Run your rentals like a finance team.", copy: "Razorpay payouts straight to your bank, tenant scoring and a ledger that always balances." }
+    : { head: "Your rent history, finally working for you.", copy: "UPI rent payments, repair credits and a live HomeTrust score in one dashboard." };
+  const input = "h-[46px] bg-card";
 
   return (
-    <div className="flex min-h-screen flex-wrap">
-      <div className="flex min-w-0 flex-[1_1_520px] flex-col p-8">
-        <div className="flex items-center justify-between">
-          <Logo href="/" />
-          <ThemeToggle />
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      {/* Navy art panel with violet and teal glows */}
+      <aside className="relative hidden overflow-hidden bg-[#0d1230] text-white lg:block">
+        <div aria-hidden="true" className="glow-violet absolute -left-[200px] -top-[300px] size-[900px]" />
+        <div aria-hidden="true" className="glow-teal absolute -bottom-[300px] -right-[300px] size-[700px]" />
+        <div className="relative flex h-full flex-col px-[52px] py-11">
+          <Logo href="/" className="text-white" />
+          <h2 className="mt-auto max-w-[520px] font-display text-[44px] font-extrabold leading-[1.1] tracking-[-.03em]">{art.head}</h2>
+          <p className="mb-7 mt-3.5 max-w-[470px] text-[17px] text-white/85">{art.copy}</p>
+          <div className="flex max-w-[470px] items-center gap-6 rounded-2xl bg-card px-6 py-5 text-foreground shadow-[0_20px_50px_rgba(0,0,0,.18)]">
+            <Gauge score={782} width={170} />
+            <div className="text-sm text-muted-foreground">
+              <b className="block text-foreground">An example HomeTrust score</b>
+              Yours starts from a neutral value and moves as you pay, repair and renew.
+            </div>
+          </div>
         </div>
-        <div className="flex flex-1 items-center justify-center py-8">
-          <form onSubmit={submit} className="flex w-full max-w-[440px] flex-col gap-[18px]">
-            <div>
-              <h1 className="mb-1 font-display text-[32px] font-bold leading-tight">{mode === "register" ? "Create your account" : "Welcome back"}</h1>
-              <div className="text-muted-foreground">
-                {mode === "register" ? (
-                  <>Already have one? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-accent-foreground">Sign in</Link></>
-                ) : (
-                  <>New to HomeLedger? <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-accent-foreground">Create an account</Link></>
-                )}
-              </div>
+      </aside>
+
+      <div className="flex min-w-0 items-center justify-center px-6 py-12">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-14 flex items-center justify-between">
+            <Logo href="/" />
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-full border border-input px-2.5 py-1 text-[11.5px] font-bold uppercase tracking-[.08em] text-muted-foreground">{isOwner ? "For owners" : "For tenants"}</span>
+              <ThemeToggle />
             </div>
-            <div role="group" aria-label="I am a" className="flex gap-2.5">
-              {roleBtn("I am a tenant", !isOwner, other)}
-              {roleBtn("I am an owner", isOwner, other)}
+          </div>
+          <form onSubmit={submit} className="flex flex-col gap-3.5">
+            <div className="mb-3.5">
+              <h1 className="font-display text-[34px] font-extrabold leading-tight tracking-[-.025em]">
+                {mode === "register" ? (isOwner ? "List and manage your homes" : "Create your tenant account") : isOwner ? "Welcome back, owner" : "Welcome back"}
+              </h1>
+              <p className="mt-2 text-muted-foreground">
+                {mode === "register"
+                  ? isOwner ? "Collect rent online, track repairs and find tenants you can trust." : "Start building a HomeTrust score that travels with you."
+                  : isOwner ? "Sign in to your owner workspace." : "Sign in to pay rent, raise tickets and see your score."}
+              </p>
             </div>
             {mode === "register" && (
-              <>
-                <Field label="Full name, as on your ID" error={fe.name?.[0]}>
-                  <Input name="name" required minLength={2} autoComplete="name" className="min-h-12 bg-card" />
-                </Field>
-              </>
-            )}
-            <Field label="Email" error={fe.email?.[0]}>
-              <Input name="email" type="email" required autoComplete="email" className="min-h-12 bg-card" />
-            </Field>
-            {mode === "register" && (
-              <Field label="Mobile number" error={fe.phone?.[0]} hint="Optional. 10-digit Indian mobile.">
-                <Input name="phone" type="tel" inputMode="tel" placeholder="+91 98450 00000" autoComplete="tel" className="min-h-12 bg-card" />
+              <Field label="Full name, as on your ID" error={fe.name?.[0]}>
+                <Input name="name" required minLength={2} autoComplete="name" className={input} />
               </Field>
             )}
+            <div className={cn(mode === "register" && "grid gap-3.5 sm:grid-cols-2")}>
+              <Field label="Email" error={fe.email?.[0]}>
+                <Input name="email" type="email" required autoComplete="email" className={input} />
+              </Field>
+              {mode === "register" && (
+                <Field label="Mobile number" error={fe.phone?.[0]} hint="Optional">
+                  <Input name="phone" type="tel" inputMode="tel" placeholder="+91 98450 00000" autoComplete="tel" className={input} />
+                </Field>
+              )}
+            </div>
             <Field label="Password" error={fe.password?.[0]} hint={mode === "register" ? "At least 8 characters" : undefined}>
               <Input
                 name="password"
@@ -106,7 +115,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 required
                 minLength={mode === "register" ? 8 : 1}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                className="min-h-12 bg-card"
+                className={input}
               />
             </Field>
             {mode === "register" && (
@@ -116,34 +125,25 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </Label>
             )}
             <ErrorText error={err} />
-            <Button type="submit" disabled={busy} size="lg">
+            <Button type="submit" disabled={busy} className="w-full">
               {busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}
             </Button>
             {mode === "register" && (
-              <div className="text-[13px] text-muted-foreground">Next you verify your ID and add an income proof or references. Both are optional, and both raise your starting score.</div>
+              <p className="text-center text-[12.5px] text-muted-foreground">Next you verify your ID and add an income proof or references. Both are optional, and both raise your starting score.</p>
             )}
           </form>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {mode === "register" ? (
+              <>Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-primary">Sign in</Link></>
+            ) : (
+              <>New to HomeLedger? <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-primary">Create an account</Link></>
+            )}
+          </p>
+          <p className="mt-2 text-center text-[13px] text-muted-foreground">
+            {isOwner ? "Renting a home?" : "Own a home you rent out?"} <a href={other} className="font-semibold text-primary">{isOwner ? "Go to the tenant app" : "Go to the owner app"}</a>
+          </p>
         </div>
       </div>
-      <aside className={cn("flex min-w-0 flex-[1_1_420px] flex-col justify-center gap-6 bg-accent px-10 py-12 text-accent-foreground")}>
-        <div className="max-w-[16ch] font-display text-[32px] font-bold leading-tight">Your first score is ready in minutes</div>
-        <ol className="flex max-w-[44ch] flex-col gap-4">
-          {STEPS.map((s, i) => (
-            <li key={s.k} className="flex items-start gap-3.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">{i + 1}</span>
-              <span>
-                <b>{s.k}</b>
-                <br />
-                <span className="text-sm text-foreground">{s.v}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="flex max-w-[360px] items-center gap-4 rounded-2xl bg-card px-5 py-5 text-foreground">
-          <Gauge score={782} width={120} scale={false} />
-          <div className="text-sm text-muted-foreground">An example score. Yours starts from a neutral value and moves as you pay, repair and renew.</div>
-        </div>
-      </aside>
     </div>
   );
 }

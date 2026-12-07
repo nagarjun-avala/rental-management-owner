@@ -81,7 +81,7 @@ export function ListingEditor({
     <form onSubmit={submit} className="flex flex-wrap items-start gap-6">
       <div className="flex min-w-0 flex-[1.5_1_520px] flex-col gap-5">
         <Panel>
-          <h2 className="font-display text-xl font-bold">The home</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">The home</h2>
           <Field label="Listing title" error={fe.title?.[0]}>
             <Input name="title" required minLength={5} value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
@@ -106,7 +106,7 @@ export function ListingEditor({
         </Panel>
 
         <Panel>
-          <h2 className="font-display text-xl font-bold">Price</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Price</h2>
           {mode === "create" ? (
             <Segmented
               className="self-start"
@@ -136,7 +136,7 @@ export function ListingEditor({
         </Panel>
 
         <Panel>
-          <h2 className="font-display text-xl font-bold">{kind === "RENT" ? "Tenant terms" : "Terms"}</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">{kind === "RENT" ? "Tenant terms" : "Terms"}</h2>
           {kind === "RENT" && (
             <div className="opacity-70" title="Minimum score arrives with HomeTrust in Phase 4">
               <div className="mb-1.5 flex items-baseline justify-between gap-2"><span className="font-semibold">Minimum tenant score <span className="text-xs font-normal text-muted-foreground">· Phase 4</span></span><span className="font-display text-2xl font-bold">650</span></div>
@@ -171,7 +171,7 @@ export function ListingEditor({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={property.photos[0].url} alt="" className="block h-[150px] w-full object-cover" />
           ) : (
-            <BuildingArt seed={property.id} height={150} />
+            <BuildingArt seed={property.id} className="aspect-[16/9]" />
           )}
           <div className="flex flex-col gap-1.5 p-5">
             <div className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">Preview as tenants see it</div>

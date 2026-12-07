@@ -22,7 +22,7 @@ function NewLease() {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <Page narrow>
-      <PageTitle title="Draft a lease" sub={`${l.title} · Saved as a draft. Review it, then send it to the tenant to accept.`} />
+      <PageTitle eyebrow="Leases / New lease" title="Draft a lease" sub={`${l.title} · Saved as a draft. Review it, then send it to the tenant to accept.`} />
       <Panel>
         <LeaseForm
           submitLabel="Save draft lease"

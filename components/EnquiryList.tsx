@@ -16,7 +16,7 @@ export function EnquiryList({ items, showListing = false, canLease = false }: { 
   return (
     <ul className="flex flex-col">
       {items.map((e) => (
-        <li key={e.id} className="flex flex-col gap-2 border-t py-4">
+        <li key={e.id} className="flex flex-col gap-2 border-t border-line-soft py-4 first:border-t-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Avatar name={e.fromUser.name} size={40} tone="tint" />
@@ -35,10 +35,10 @@ export function EnquiryList({ items, showListing = false, canLease = false }: { 
           </p>
           <div className="flex flex-wrap gap-2 text-sm">
             {canLease && e.listing.kind === "RENT" && e.status !== "REJECTED" && e.status !== "CLOSED" && (
-              <ButtonLink href={`/leases/new?listingId=${e.listingId}&enquiryId=${e.id}&tenantEmail=${encodeURIComponent(e.fromUser.email)}`}>Approve and draft lease</ButtonLink>
+              <ButtonLink size="sm" href={`/leases/new?listingId=${e.listingId}&enquiryId=${e.id}&tenantEmail=${encodeURIComponent(e.fromUser.email)}`}>Approve and draft lease</ButtonLink>
             )}
             {(["RESPONDED", "SHORTLISTED", "REJECTED"] as const).filter((s) => s !== e.status).map((s) => (
-              <Button key={s} variant={s === "REJECTED" ? "destructive-outline" : "outline"} className="bg-card px-3.5" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: e.id, status: s })}>
+              <Button key={s} size="sm" variant={s === "REJECTED" ? "destructive-outline" : "outline"} className="bg-card px-3.5" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: e.id, status: s })}>
                 {s === "RESPONDED" ? "Mark responded" : s === "SHORTLISTED" ? "Shortlist" : "Decline"}
               </Button>
             ))}

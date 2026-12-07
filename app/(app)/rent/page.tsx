@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { billingLabel, formatINR, type InvoiceFilter, type LeaseDTO } from "@/contracts";
-import { Callout, Empty, Loading, Page, PageTitle, Panel, Pill } from "@/components/common";
+import { BellIcon, FileTextIcon, LandmarkIcon, WalletIcon } from "lucide-react";
+import { Callout, Empty, Loading, Page, PageTitle, Panel, Pill, Stat } from "@/components/common";
 import { ConfirmPaymentButton, fmtShort, InvoicePill, paymentNote, PayoutAccountPanel, periodLabel, ReasonDialog, RecordPaymentDialog } from "@/components/billing";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useInvoices, useLeases, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -51,25 +51,17 @@ export default function Rent() {
 
   return (
     <Page>
-      <PageTitle title="Rent collection" sub={`${month} · Invoices go out a week before rent is due`} />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,230px),1fr))] gap-4">
-        {[
-          ["Rent roll", formatINR(roll), `${active.length} active ${active.length === 1 ? "lease" : "leases"}`, ""],
-          ["Collected this month", s ? formatINR(s.collectedPaise) : "—", s ? `of ${formatINR(s.billedPaise)} billed for ${month.split(" ")[0]}` : " ", "text-accent-foreground"],
-          ["Still to come", s ? formatINR(s.duePaise) : "—", "Not yet due", "text-info-fg"],
-          ["Overdue", s ? formatINR(s.overduePaise) : "—", s ? `${s.overdueCount} ${s.overdueCount === 1 ? "invoice" : "invoices"} past due` : " ", s?.overduePaise ? "text-bad-fg" : ""],
-        ].map(([l, v, sub, c]) => (
-          <div key={l} className="min-w-0 rounded-[14px] border bg-card px-5 py-[18px]">
-            <div className="text-xs font-semibold uppercase tracking-[.1em] text-muted-foreground">{l}</div>
-            <div className={cn("tabular mt-1.5 font-display text-[30px] font-bold leading-tight", c)}>{v}</div>
-            <div className="text-sm text-muted-foreground">{sub}</div>
-          </div>
-        ))}
+      <PageTitle eyebrow="Rent" title="Rent collection" sub={`${month} · Invoices go out a week before rent is due`} />
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,230px),1fr))] gap-5">
+        <Stat tone="hl" icon={<FileTextIcon />} label={`Billed for ${month.split(" ")[0]}`} value={s ? formatINR(s.billedPaise) : "—"} sub={`Rent roll ${formatINR(roll)} · ${active.length} active ${active.length === 1 ? "lease" : "leases"}`} />
+        <Stat icon={<WalletIcon />} label="Collected" value={s ? formatINR(s.collectedPaise) : "—"} sub={s ? `Still to come ${formatINR(s.duePaise)}` : " "} />
+        <Stat tone={s?.overduePaise ? "bad" : undefined} icon={<BellIcon />} label="Overdue" value={s ? formatINR(s.overduePaise) : "—"} sub={s ? `${s.overdueCount} ${s.overdueCount === 1 ? "invoice" : "invoices"} past due` : " "} />
+        <Stat icon={<LandmarkIcon />} label="Received this month" value={s ? formatINR(s.receivedThisMonthPaise) : "—"} sub={s?.pendingConfirmationCount ? `${s.pendingConfirmationCount} waiting for your confirmation` : "Online and confirmed payments"} />
       </div>
 
       {toConfirm.length > 0 && (
-        <Panel className="gap-2 border-warn-fg/40">
-          <h2 className="font-display text-xl font-bold">Did you receive these?</h2>
+        <Panel className="gap-2 border-primary shadow-[0_0_0_1px_var(--primary)]">
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Waiting for you: did you receive these?</h2>
           <p className="text-sm text-muted-foreground">Your tenants say they paid you directly. Confirm what reached you so the invoice is marked paid.</p>
           {toConfirm.map(({ p, i }) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3">
@@ -96,10 +88,10 @@ export default function Rent() {
       <div className="flex flex-wrap items-start gap-6">
         <Panel className="flex-[1.6_1_640px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-bold">Invoices</h2>
-            <ToggleGroup type="single" value={tab} onValueChange={(v) => v && setTab(v as InvoiceFilter)} spacing={1.5} aria-label="Filter invoices" className="flex-wrap">
+            <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Invoices</h2>
+            <ToggleGroup type="single" value={tab} onValueChange={(v) => v && setTab(v as InvoiceFilter)} spacing={0.5} aria-label="Filter invoices" className="flex-wrap rounded-[10px] bg-muted p-1">
               {TABS.map(([t, l]) => (
-                <ToggleGroupItem key={t} value={t} variant="outline" className="h-11 rounded-[10px] bg-card px-3.5 text-[15px] font-semibold shadow-none hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+                <ToggleGroupItem key={t} value={t} className="h-8 rounded-[7px] border-0 bg-transparent px-3.5 text-sm font-semibold text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_3px_rgba(13,18,48,.1)] dark:data-[state=on]:bg-[#2a3170]">
                   {l} {counts ? counts[t] : ""}
                 </ToggleGroupItem>
               ))}
@@ -111,8 +103,8 @@ export default function Rent() {
             <Table className="w-full min-w-[640px]">
               <TableHeader>
                 <TableRow className="text-xs uppercase tracking-[.08em] hover:bg-transparent [&>th]:text-muted-foreground">
-                  <TableHead className="px-0 py-2 font-semibold">Invoice</TableHead><TableHead className="px-2 py-2 font-semibold">Tenant</TableHead><TableHead className="px-2 py-2 font-semibold">Due</TableHead>
-                  <TableHead className="px-2 py-2 text-right font-semibold">Amount</TableHead><TableHead className="px-0 py-2 text-right font-semibold">Status</TableHead>
+                  <TableHead className="font-semibold">Invoice</TableHead><TableHead className="font-semibold">Tenant</TableHead><TableHead className="font-semibold">Due</TableHead>
+                  <TableHead className="text-right font-semibold">Amount</TableHead><TableHead className="text-right font-semibold">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -121,16 +113,16 @@ export default function Rent() {
                   const open = r.status === "ISSUED" || r.status === "PARTLY_PAID";
                   return (
                     <TableRow key={r.id}>
-                      <TableCell className="whitespace-normal px-0 py-3.5"><div className="font-semibold">{r.number}</div><div className="text-[13px] text-muted-foreground">{periodLabel(r)} · {r.property.title}</div></TableCell>
-                      <TableCell className="whitespace-normal px-2 py-3.5">{r.tenant.name}</TableCell>
-                      <TableCell className="whitespace-nowrap px-2 py-3.5">{fmtShort(r.dueDate)}</TableCell>
-                      <TableCell className="tabular whitespace-nowrap px-2 py-3.5 text-right">
+                      <TableCell className="whitespace-normal"><div className="font-semibold">{r.number}</div><div className="text-[13px] text-muted-foreground">{periodLabel(r)} · {r.property.title}</div></TableCell>
+                      <TableCell className="whitespace-normal">{r.tenant.name}</TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtShort(r.dueDate)}</TableCell>
+                      <TableCell className="tabular whitespace-nowrap text-right">
                         {formatINR(r.totalPaise)}
                         <div className="text-xs text-muted-foreground">
                           {r.status === "VOID" ? r.voidReason : good.length ? good.map(paymentNote).join("; ") : r.lateFeePaise ? `incl. ${formatINR(r.lateFeePaise)} late fee` : r.billedDays < r.monthDays ? `${r.billedDays} of ${r.monthDays} days` : ""}
                         </div>
                       </TableCell>
-                      <TableCell className="px-0 py-3.5 text-right">
+                      <TableCell className="text-right">
                         <div className="flex flex-col items-end gap-1.5">
                           <InvoicePill i={r} />
                           {open && (
@@ -162,7 +154,7 @@ export default function Rent() {
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-6">
           <PayoutAccountPanel />
           <Panel className="gap-0">
-            <h2 className="mb-1 font-display text-xl font-bold">Rent rules</h2>
+            <h2 className="mb-1 font-display text-[16.5px] font-bold tracking-[-.02em]">Rent rules</h2>
             <p className="pb-2 text-sm text-muted-foreground">From each lease. They change only with a new lease.</p>
             {active.length ? active.map((l) => <Rules key={l.id} l={l} />) : <Empty>No active leases.</Empty>}
           </Panel>

@@ -7,6 +7,7 @@ export default function Maintenance() {
   return (
     <Page>
       <PageTitle
+        eyebrow="Maintenance"
         title="Maintenance"
         sub="3 open tickets · 1 repair bill waiting for you · Average first reply 6 hours"
         action={<><SampleTag phase={3} /><Button disabled title="Arrives in Phase 3">Create a ticket</Button></>}
@@ -30,7 +31,7 @@ export default function Maintenance() {
       </div>
       <div className="flex flex-wrap items-stretch gap-6">
         <Panel className="flex-[1.2_1_560px] gap-3.5">
-          <h2 className="font-display text-xl font-bold">Review a tenant&apos;s repair bill</h2>
+          <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Review a tenant&apos;s repair bill</h2>
           <div className="flex flex-wrap gap-5">
             <div className="flex h-[150px] min-w-0 flex-[1_1_220px] items-center justify-center rounded-xl bg-muted p-3 text-center text-sm text-muted-foreground">Bill photo<br />drain-pipe-bill.jpg</div>
             <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5">
@@ -48,7 +49,7 @@ export default function Maintenance() {
           <div className="text-[13px] text-muted-foreground">Reply within 7 days. Late replies count against your Expense reimbursement score.</div>
         </Panel>
         <Panel className="flex-[1_1_360px] gap-1.5">
-          <h2 className="mb-2 font-display text-xl font-bold">Your vendors</h2>
+          <h2 className="mb-2 font-display text-[16.5px] font-bold tracking-[-.02em]">Your vendors</h2>
           {DEMO_VENDORS.map((v) => (
             <div key={v.name} className="flex items-center justify-between gap-3 border-t py-3">
               <div className="min-w-0"><div className="font-semibold">{v.name}</div><div className="text-sm text-muted-foreground">{v.trade} · {v.jobs}</div></div>

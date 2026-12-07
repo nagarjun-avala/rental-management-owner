@@ -13,7 +13,7 @@ function PickProperty() {
   const props = useProperties();
   return (
     <Page narrow>
-      <PageTitle title="Add a listing" sub="Step 1 of 2: choose the home you want to list" />
+      <PageTitle eyebrow="Listings" title="Add a listing" sub="Step 1 of 2: choose the home you want to list" />
       {props.isLoading ? <Loading /> : props.data?.items.length ? (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-4">
           {props.data.items.map((p) => (
@@ -43,7 +43,7 @@ function NewListing() {
   const p = property.data;
   return (
     <Page>
-      <PageTitle title={`List ${p.title}`} sub={`${p.locality}, ${p.city} · Step 2 of 2: price and tenant terms`} />
+      <PageTitle eyebrow="Listings / New listing" title={`List ${p.title}`} sub={`${p.locality}, ${p.city} · Step 2 of 2: price and tenant terms`} />
       <ListingEditor
         mode="create"
         property={p}

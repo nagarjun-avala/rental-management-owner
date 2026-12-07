@@ -11,7 +11,7 @@ export default function NewProperty() {
   const qc = useQueryClient();
   return (
     <Page narrow>
-      <PageTitle title="Add property" sub="The home itself. You add photos and create a rent or sale listing next." />
+      <PageTitle eyebrow="Properties / New property" title="Add property" sub="The home itself. You add photos and create a rent or sale listing next." />
       <Panel>
         <PropertyForm
           submitLabel="Save property"
