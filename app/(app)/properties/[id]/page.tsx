@@ -12,6 +12,7 @@ import { Avatar, BuildingArt, ButtonLink, Panel, PanelTitle, Empty, ErrorText, L
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLeases, useMyListings, useProperty } from "@/lib/queries";
+import { RepairCapPanel } from "@/components/RepairCapPanel";
 
 function PropertyPageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -135,6 +136,7 @@ function PropertyPageView({ params }: { params: Promise<{ id: string }> }) {
         )}
       </Panel>
       </div>
+      <RepairCapPanel propertyId={id} rentPaise={lease?.rentPaise} />
       <div className="flex flex-col items-start gap-2">
         <Button
           variant="destructive-outline"

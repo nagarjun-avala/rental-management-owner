@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLease } from "@/lib/queries";
 import { ConfirmButton } from "@/components/confirm-button";
+import { LeaseMaintenance } from "@/components/LeaseMaintenance";
 
 function LeasePageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -69,6 +70,7 @@ function LeasePageView({ params }: { params: Promise<{ id: string }> }) {
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
         </Panel>
       )}
+      <LeaseMaintenance lease={l} />
       {(l.status === "ACTIVE" || l.status === "NOTICE") && (
         <ConfirmButton variant="destructive-outline" className="self-start" disabled={act.isPending} title="End this tenancy now?" description="The listing will be archived so you can relist." confirmLabel="End tenancy" onConfirm={() => go("end")}>
           End tenancy

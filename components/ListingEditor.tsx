@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { TENANT_PREFERENCES, formatINR, label, paiseToRupees, rupeesToPaise, type ListingDTO, type ListingKind, type PropertyDTO } from "@/contracts";
 import { ApiError } from "@/lib/api";
-import { BuildingArt, ButtonLink, Panel, Check, ErrorText, Field, Segmented } from "@/components/common";
+import { BuildingArt, ButtonLink, Callout, Panel, Check, ErrorText, Field, Segmented } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/form-select";
@@ -15,7 +15,8 @@ export type SubmitIntent = "draft" | "publish" | "save";
 
 /**
  * "Add a listing" screen from the design, used for new and existing listings.
- * Real: everything except minimum score (Phase 4) and maintenance terms (Phase 3), shown disabled.
+ * Real: everything except minimum score (Phase 4), shown disabled. Maintenance terms live on the property
+ * (repair credit cap) and the lease (response times), so the editor only explains them.
  */
 export function ListingEditor({
   property,
@@ -153,10 +154,9 @@ export function ListingEditor({
             </div>
           )}
           {kind === "RENT" && (
-            <div className="flex flex-wrap gap-3 opacity-70" title="Maintenance terms arrive in Phase 3">
-              <Field label="Tenant-paid repairs credited, up to · Phase 3" className="flex-[1_1_220px]"><Input disabled value={priceNum ? `${formatINR(rupeesToPaise(priceNum * 0.3))} per lease (30% of one month's rent)` : "30% of one month's rent"} readOnly /></Field>
-              <Field label="I will answer tickets within · Phase 3" className="flex-[1_1_220px]"><Input disabled value="24 hours, urgent within 4 hours" readOnly /></Field>
-            </div>
+            <Callout tone="muted">
+              Maintenance terms: tenants see the repair credit limit for this property (HomeLedger&apos;s default, or your own on the <Link href={`/properties/${property.id}`} className="text-accent-foreground hover:underline">property page</Link>) and the ticket response times you set on each lease (4 hours urgent, 48 hours otherwise, unless you promise faster).
+            </Callout>
           )}
           <Field label="House rules" hint="One per line" error={fe.houseRules?.[0]}>
             <Textarea name="houseRules" rows={3} defaultValue={v?.houseRules.join("\n")} placeholder={"No smoking indoors\nQuiet hours after 10 PM"} />

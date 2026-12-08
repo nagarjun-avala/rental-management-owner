@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { LogOutIcon, MenuIcon } from "lucide-react";
+import { BellIcon, LogOutIcon, MenuIcon } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { logout } from "@/lib/api";
+import { api, logout } from "@/lib/api";
+import { fmtWhen, useNotifications } from "@/lib/maintenance";
 import { useAuth } from "@/lib/auth";
 import { ThemeToggle } from "./theme";
 import { Avatar, Logo } from "@/components/common";
@@ -112,6 +114,42 @@ export function SideCard({ href, icon, title, sub }: { href: string; icon: React
   );
 }
 
+/** In-app notifications (Phase 3). Opening the menu marks everything read. */
+function NotificationBell() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  const q = useNotifications(true);
+  const read = useMutation({ mutationFn: () => api("/notifications/read", { method: "POST", json: { all: true } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }) });
+  const unread = q.data?.unread ?? 0;
+  return (
+    <DropdownMenu onOpenChange={(o) => { if (!o && unread) read.mutate(); }}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-lg" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="relative rounded-[10px]">
+          <BellIcon className="size-5" />
+          {unread > 0 && <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10.5px] font-bold leading-[18px] text-white">{unread > 9 ? "9+" : unread}</span>}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[360px] max-w-[calc(100vw-24px)] rounded-xl p-2">
+        <DropdownMenuLabel className="px-3 py-2 font-semibold">Notifications</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className="max-h-[420px] overflow-y-auto">
+          {!q.data?.items.length && <div className="px-3 py-6 text-center text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "You're all caught up."}</div>}
+          {q.data?.items.map((n) => (
+            <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-0.5 rounded-lg px-3 py-2.5" onSelect={() => n.link && router.push(n.link)}>
+              <span className="flex w-full items-start gap-2">
+                {!n.readAt && <span aria-label="Unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
+                <span className="min-w-0 flex-1 text-[14px] font-semibold leading-snug">{n.title}</span>
+              </span>
+              {n.body && <span className="line-clamp-2 text-[13px] text-muted-foreground">{n.body}</span>}
+              <span className="text-xs text-muted-foreground">{fmtWhen(n.createdAt)}</span>
+            </DropdownMenuItem>
+          ))}
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 const barCls = "sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 border-b bg-topbar px-4 sm:px-9";
 
 export function Topbar({ nav, role, logoHref, card, search, right }: { nav: NavItem[]; role: string; logoHref: string; card?: ReactNode; search?: ReactNode; right?: ReactNode }) {
@@ -134,6 +172,7 @@ export function Topbar({ nav, role, logoHref, card, search, right }: { nav: NavI
       </div>
       <div className="flex items-center gap-2.5">
         <ThemeToggle />
+        {user && <NotificationBell />}
         {right}
         {user && (
           <DropdownMenu>

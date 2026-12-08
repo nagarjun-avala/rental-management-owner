@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR } from "@/contracts";
 import { OwnerScoreCard } from "@/components/OwnerScore";
 import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, type Tone } from "@/components/common";
-import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIcon } from "lucide-react";
+import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIcon, WrenchIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { MaintenanceSummaryDTO } from "@/contracts";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth, RequireAuth } from "@/lib/auth";
@@ -30,6 +32,7 @@ function PortfolioView() {
   const { rows, isLoading, leases, listings } = usePortfolio();
   const enquiries = useReceivedEnquiries();
   const summary = useRentSummary();
+  const maint = useQuery({ queryKey: ["tickets", "summary"], queryFn: () => api<MaintenanceSummaryDTO>("/tickets/summary") });
   const decline = useMutation({
     mutationFn: (id: string) => api(`/enquiries/${id}`, { method: "PATCH", json: { status: "REJECTED" } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["enquiries"] }),
@@ -100,6 +103,16 @@ function PortfolioView() {
           sub={summary.data ? (summary.data.overdueCount ? `${summary.data.overdueCount} ${summary.data.overdueCount === 1 ? "invoice" : "invoices"}` : "Nothing overdue") : " "}
         />
         <Stat icon={<UsersIcon />} label="New enquiries" value={enquiries.data ? fresh.length : "–"} sub={`Occupancy ${occupied.length} of ${rows.length}`} />
+        <Link href="/maintenance" className="rounded-2xl focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <Stat
+            className="h-full"
+            tone={maint.data?.breached ? "bad" : undefined}
+            icon={<WrenchIcon />}
+            label="Open tickets"
+            value={maint.data ? maint.data.openTickets : "–"}
+            sub={maint.data ? [maint.data.breached ? `${maint.data.breached} past response time` : maint.data.urgentOpen ? `${maint.data.urgentOpen} urgent` : "All on time", maint.data.expensesAwaitingReview ? `${maint.data.expensesAwaitingReview} bill${maint.data.expensesAwaitingReview > 1 ? "s" : ""} to review` : ""].filter(Boolean).join(" · ") : " "}
+          />
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-stretch gap-6">

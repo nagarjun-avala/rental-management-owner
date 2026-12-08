@@ -48,7 +48,8 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
       escalationBps: Math.round(n("escalation") * 100),
       lateFeeGraceDays: n("lateFeeGraceDays"),
       lateFeePerDayPaise: rupeesToPaise(n("lateFee")),
-      repairCreditCapBps: Math.round(n("repairCap") * 100),
+      ackHoursUrgent: n("ackHoursUrgent"),
+      ackHoursNormal: n("ackHoursNormal"),
       terms: f.get("terms"),
     };
     if (!initial) body.tenantEmail = f.get("tenantEmail");
@@ -85,9 +86,8 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
         <Field label="Annual escalation (%)" error={fe.escalationBps?.[0]}><Input name="escalation" type="number" step="0.01" min={0} max={50} defaultValue={(v?.escalationBps ?? 500) / 100} /></Field>
         <Field label="Late fee (₹/day)" error={fe.lateFeePerDayPaise?.[0]}><Input name="lateFee" type="number" min={0} defaultValue={r(v?.lateFeePerDayPaise) || "0"} /></Field>
         <Field label="Late fee grace (days)" error={fe.lateFeeGraceDays?.[0]}><Input name="lateFeeGraceDays" type="number" min={0} max={30} defaultValue={v?.lateFeeGraceDays ?? 3} /></Field>
-        <Field label="Tenant repair credit cap (% of rent)" hint="Max tenant-paid repairs deducted per month" error={fe.repairCreditCapBps?.[0]}>
-          <Input name="repairCap" type="number" min={0} max={100} defaultValue={(v?.repairCreditCapBps ?? 3000) / 100} />
-        </Field>
+        <Field label="Reply to urgent tickets within (hours)" error={fe.ackHoursUrgent?.[0]}><Input name="ackHoursUrgent" type="number" min={1} max={72} defaultValue={v?.ackHoursUrgent ?? 4} /></Field>
+        <Field label="Reply to other tickets within (hours)" hint="The repair credit limit is set on the property page" error={fe.ackHoursNormal?.[0]}><Input name="ackHoursNormal" type="number" min={1} max={168} defaultValue={v?.ackHoursNormal ?? 48} /></Field>
       </div>
       <Field label="Additional terms" error={fe.terms?.[0]}>
         <Textarea name="terms" rows={5} defaultValue={v?.terms} placeholder="Anything else both sides agree to" />
