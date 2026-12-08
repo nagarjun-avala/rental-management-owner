@@ -1,5 +1,5 @@
 "use client";
-import { BuildingIcon, FileTextIcon, HomeIcon, IndianRupeeIcon, ListIcon, ShieldCheckIcon, UsersIcon, WrenchIcon } from "lucide-react";
+import { BadgeCheckIcon, BarChart3Icon, BuildingIcon, FileTextIcon, HomeIcon, IndianRupeeIcon, ListIcon, ShieldCheckIcon, StarIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import { useMyScore } from "@/lib/scores";
 import { SideCard, Sidebar, Topbar, type NavItem } from "./Shell";
 
@@ -11,6 +11,9 @@ const NAV: NavItem[] = [
   { href: "/rent", label: "Rent", icon: <IndianRupeeIcon /> },
   { href: "/maintenance", label: "Maintenance", icon: <WrenchIcon /> },
   { href: "/leases", label: "Leases", icon: <FileTextIcon /> },
+  { href: "/reviews", label: "Reviews", icon: <StarIcon /> },
+  { href: "/reports", label: "Reports", icon: <BarChart3Icon /> },
+  { href: "/verification", label: "Verification", icon: <BadgeCheckIcon /> },
 ];
 
 /** The sidebar's HomeTrust card: the owner's live score and band. */

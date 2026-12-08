@@ -5,6 +5,7 @@ import { label, type EnquiryDTO } from "@/contracts";
 import { api } from "@/lib/api";
 import { Avatar, ButtonLink, Empty, Pill, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
+import { Badges, RatingLine } from "@/components/trust";
 
 export function EnquiryList({ items, showListing = false, canLease = false }: { items: EnquiryDTO[]; showListing?: boolean; canLease?: boolean }) {
   const qc = useQueryClient();
@@ -23,6 +24,12 @@ export function EnquiryList({ items, showListing = false, canLease = false }: { 
               <div>
                 <div className="font-semibold">{e.fromUser.name}</div>
                 <div className="text-[13px] text-muted-foreground">{e.fromUser.email}{e.phone ? ` · ${e.phone}` : ""}</div>
+                {e.applicantTrust && (
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <RatingLine average={e.applicantTrust.rating.average} count={e.applicantTrust.rating.count} />
+                    <Badges badges={e.applicantTrust.badges} />
+                  </div>
+                )}
               </div>
             </div>
             <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>

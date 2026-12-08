@@ -70,6 +70,18 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   return body as T;
 }
 
+/** Phase 5: a file the API streams (PDF, CSV), with the same refresh-once retry as api(). */
+export async function apiFile(path: string): Promise<Response> {
+  let res = await raw(path);
+  if (res.status === 401 && (await refreshSession())) res = await raw(path);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const e = (body as ApiErrorBody).error ?? { code: "HTTP_" + res.status, message: res.statusText };
+    throw new ApiError(res.status, e.code, e.message, e.details);
+  }
+  return res;
+}
+
 export async function login(email: string, password: string) {
   const r = await api<AuthResponse>("/auth/login", { method: "POST", json: { email, password } });
   setSession(r);

@@ -1,4 +1,5 @@
 "use client";
+import { RatingPrompts } from "@/components/trust";
 import Link from "next/link";
 import { use, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -67,6 +68,7 @@ function TicketView({ id }: { id: string }) {
     <Page>
       <Link href="/maintenance" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeftIcon className="size-4" /> Maintenance</Link>
       <PageTitle eyebrow={`${t.number} · ${maintenanceLabel(t.category)} · ${t.property.title}`} title={t.title} sub={<SlaLine t={t} />} action={<><UrgencyPill u={t.urgency} /><TicketStatusPill s={t.status} /></>} />
+      {t.status === "CONFIRMED" && <RatingPrompts ticketId={t.id} />}
       {open && (
         <Panel className="gap-4 border-primary">
           {(t.status === "OPEN" || t.status === "REOPENED") && (

@@ -8,6 +8,7 @@ import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Loading, Page, P
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApplicantScore, TenantScoreBlock } from "@/components/OwnerScore";
+import { UserTrustBlock } from "@/components/trust";
 import { useTenantScore } from "@/lib/scores";
 import { useInvoices, useLeases, useReceivedEnquiries } from "@/lib/queries";
 
@@ -63,11 +64,15 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
         <div className="mb-2.5 font-semibold">HomeTrust score</div>
         {active ? (score.data ? <TenantScoreBlock data={score.data} /> : <div className="text-sm text-muted-foreground">{score.isLoading ? "Loading…" : "Not available right now."}</div>) : <div className="text-sm text-muted-foreground">You&apos;ll see your tenant&apos;s score once they accept the lease.</div>}
       </div>
+      <div>
+        <div className="mb-2.5 font-semibold">Ratings from owners</div>
+        <UserTrustBlock userId={l.tenantId} />
+      </div>
       <div className="flex flex-wrap gap-2.5 border-t pt-4">
         <ButtonLink href={`/leases/${l.id}`}>Open lease</ButtonLink>
         <ButtonLink href={`mailto:${l.tenant.email}`} external variant="outline">Message</ButtonLink>
         <Button variant="outline" disabled title="Renewals arrive in a later phase">Offer lease renewal</Button>
-        <Button variant="outline" disabled title="Ratings arrive in Phase 5">Rate this tenant</Button>
+        <ButtonLink href="/reviews" variant="outline">Ratings</ButtonLink>
       </div>
     </Panel>
   );
@@ -88,6 +93,10 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
       </div>
       <Callout tone="muted"><span className="whitespace-pre-line text-foreground">{e.message}</span>{e.moveInDate && <div className="mt-1">Wants to move in {d(e.moveInDate)}</div>}</Callout>
       <ApplicantScore e={e} compact={false} />
+      <div>
+        <div className="mb-2.5 font-semibold">Verification and ratings</div>
+        <UserTrustBlock userId={e.fromUser.id} badges={e.applicantTrust?.badges} />
+      </div>
       <EnquiryList items={[e]} canLease />
     </Panel>
   );

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { RatingPrompts } from "@/components/trust";
 import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -81,11 +82,13 @@ function PortfolioView() {
         }
         action={
           <>
-            <Button variant="outline" disabled title="Reports arrive in Phase 5"><DownloadIcon /> Download report</Button>
+            <ButtonLink href="/reports" variant="outline"><DownloadIcon /> Download report</ButtonLink>
             <ButtonLink href="/properties/new"><PlusIcon /> Add property</ButtonLink>
           </>
         }
       />
+
+      <RatingPrompts />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-5">
         <Stat tone="hl" icon={<IndianRupeeIcon />} label="Monthly rent roll" value={formatINR(rentRoll)} sub={`From ${occupied.length} active ${occupied.length === 1 ? "lease" : "leases"}`} />

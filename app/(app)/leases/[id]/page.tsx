@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { useLease } from "@/lib/queries";
 import { ConfirmButton } from "@/components/confirm-button";
 import { LeaseMaintenance } from "@/components/LeaseMaintenance";
+import { AgreementButton, ReceiptsPanel } from "@/components/trust";
 
 function LeasePageView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -68,6 +69,18 @@ function LeasePageView({ params }: { params: Promise<{ id: string }> }) {
           <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Give notice to the tenant</h2>
           <p className="text-muted-foreground">At least {l.noticePeriodDays} days, per the lease.</p>
           <NoticeForm lease={l} pending={act.isPending} onSubmit={(body) => act.mutate({ action: "notice", body })} />
+        </Panel>
+      )}
+      {["ACTIVE", "NOTICE", "ENDED"].includes(l.status) && (
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Documents</h2>
+              <p className="text-[13.5px] text-muted-foreground">The rental agreement {l.tenant.name} accepted, and the rent receipts HomeLedger issues on your behalf.</p>
+            </div>
+            <AgreementButton leaseId={l.id} />
+          </div>
+          <ReceiptsPanel leaseId={l.id} title="Rent receipts issued" />
         </Panel>
       )}
       <LeaseMaintenance lease={l} />
