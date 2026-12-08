@@ -1,7 +1,6 @@
 "use client";
 import { BuildingIcon, FileTextIcon, HomeIcon, IndianRupeeIcon, ListIcon, ShieldCheckIcon, UsersIcon, WrenchIcon } from "lucide-react";
-import { scoreBand } from "./common";
-import { DEMO_OWNER_SCORE } from "@/lib/demo";
+import { useMyScore } from "@/lib/scores";
 import { SideCard, Sidebar, Topbar, type NavItem } from "./Shell";
 
 const NAV: NavItem[] = [
@@ -14,8 +13,12 @@ const NAV: NavItem[] = [
   { href: "/leases", label: "Leases", icon: <FileTextIcon /> },
 ];
 
-// The owner HomeTrust score is sample data until Phase 4; the card says so.
-const scoreCard = <SideCard href="/dashboard#hometrust" icon={<ShieldCheckIcon />} title={`HomeTrust ${DEMO_OWNER_SCORE}`} sub={`${scoreBand(DEMO_OWNER_SCORE)} · sample until Phase 4`} />;
+/** The sidebar's HomeTrust card: the owner's live score and band. */
+function ScoreCard() {
+  const s = useMyScore().data;
+  return <SideCard href="/dashboard#hometrust" icon={<ShieldCheckIcon />} title={s ? `HomeTrust ${s.score}` : "HomeTrust"} sub={s ? `${s.band}${s.lowConfidence ? " · building history" : ""}` : "Your owner score"} />;
+}
+const scoreCard = <ScoreCard />;
 
 export function OwnerSidebar() {
   return <Sidebar nav={NAV} role="Owner" logoHref="/dashboard" card={scoreCard} />;

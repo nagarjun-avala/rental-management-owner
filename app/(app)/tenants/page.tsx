@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatINR, label, type EnquiryDTO, type LeaseDTO } from "@/contracts";
 import { EnquiryList } from "@/components/EnquiryList";
-import { Avatar, Bar, ButtonLink, Callout, Panel, PanelTitle, Empty, Loading, Page, PageTitle, Pill, SampleTag, toneFor } from "@/components/common";
+import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Loading, Page, PageTitle, Pill, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { TENANT_CATEGORIES } from "@/lib/demo";
+import { ApplicantScore, TenantScoreBlock } from "@/components/OwnerScore";
+import { useTenantScore } from "@/lib/scores";
 import { useInvoices, useLeases, useReceivedEnquiries } from "@/lib/queries";
 
 type Person = { key: string; name: string; sub: string; lease?: LeaseDTO; enquiry?: EnquiryDTO };
@@ -15,6 +16,8 @@ const d = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric
 
 function TenantDetail({ l }: { l: LeaseDTO }) {
   const invoices = useInvoices("ALL", l.id);
+  const active = l.status === "ACTIVE" || l.status === "NOTICE";
+  const score = useTenantScore(l.id, active);
   const months = (invoices.data?.items ?? [])
     .filter((i) => i.kind === "RENT" && i.status !== "VOID")
     .sort((a, b) => a.periodStart.localeCompare(b.periodStart))
@@ -35,7 +38,7 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
             <div className="text-sm text-muted-foreground">{l.property.title} · Lease {d(l.startDate)} to {d(l.endDate)} · Deposit {formatINR(l.depositPaise)}</div>
           </div>
         </div>
-        <div className="text-right"><div className="font-display text-[40px] font-bold leading-none text-muted-foreground">—</div><div className="text-[13px] font-semibold text-muted-foreground">HomeTrust in Phase 4</div></div>
+        {score.data && <div className="text-right"><div className="font-display text-[40px] font-bold leading-none">{score.data.score.score}</div><div className="text-[13px] font-semibold text-muted-foreground">HomeTrust · {score.data.score.band}</div></div>}
       </div>
       <div className="flex flex-wrap gap-2">
         <Pill tone={toneFor(l.status)}>{label(l.status)}</Pill>
@@ -57,10 +60,8 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
         )}
       </div>
       <div>
-        <div className="mb-2.5 flex items-center justify-between"><span className="font-semibold">Score breakdown</span><SampleTag phase={4} /></div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-7 gap-y-2.5">
-          {TENANT_CATEGORIES.map((c) => <Bar key={c.name} name={c.name} value={c.val} tone={c.val < 75 ? "warn" : "primary"} />)}
-        </div>
+        <div className="mb-2.5 font-semibold">HomeTrust score</div>
+        {active ? (score.data ? <TenantScoreBlock data={score.data} /> : <div className="text-sm text-muted-foreground">{score.isLoading ? "Loading…" : "Not available right now."}</div>) : <div className="text-sm text-muted-foreground">You&apos;ll see your tenant&apos;s score once they accept the lease.</div>}
       </div>
       <div className="flex flex-wrap gap-2.5 border-t pt-4">
         <ButtonLink href={`/leases/${l.id}`}>Open lease</ButtonLink>
@@ -86,6 +87,7 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
         <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>
       </div>
       <Callout tone="muted"><span className="whitespace-pre-line text-foreground">{e.message}</span>{e.moveInDate && <div className="mt-1">Wants to move in {d(e.moveInDate)}</div>}</Callout>
+      <ApplicantScore e={e} compact={false} />
       <EnquiryList items={[e]} canLease />
     </Panel>
   );

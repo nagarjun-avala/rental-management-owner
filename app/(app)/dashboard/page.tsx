@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR } from "@/contracts";
-import { OwnerScoreCard } from "@/components/OwnerScore";
+import { ApplicantScore, OwnerScoreCard } from "@/components/OwnerScore";
 import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, type Tone } from "@/components/common";
 import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIcon, WrenchIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -213,12 +213,11 @@ function PortfolioView() {
                   <div className="font-semibold">{applicant.fromUser.name}</div>
                   <div className="text-sm text-muted-foreground">Applied {new Date(applicant.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}{applicant.moveInDate ? ` · move-in ${new Date(applicant.moveInDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</div>
                 </div>
-                <div className="text-right"><div className="font-display text-[34px] font-bold leading-none text-muted-foreground">—</div><div className="text-[13px] font-semibold text-muted-foreground">Score in Phase 4</div></div>
               </div>
+              <ApplicantScore e={applicant} />
               <Callout tone="muted">&ldquo;{applicant.message}&rdquo;<div className="mt-1 text-xs">{applicant.fromUser.email}{applicant.phone ? ` · ${applicant.phone}` : ""}</div></Callout>
               <div className="flex flex-wrap gap-2.5">
                 <Button onClick={() => router.push(`/leases/new?listingId=${applicant.listingId}&enquiryId=${applicant.id}&tenantEmail=${encodeURIComponent(applicant.fromUser.email)}`)}>Approve and draft lease</Button>
-                <Button variant="outline" disabled title="Arrives with HomeTrust in Phase 4">Ask for a guarantor</Button>
                 <Button variant="outline" disabled={decline.isPending} onClick={() => decline.mutate(applicant.id)}>Decline</Button>
               </div>
             </>

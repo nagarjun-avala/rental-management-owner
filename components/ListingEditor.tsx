@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { TENANT_PREFERENCES, formatINR, label, paiseToRupees, rupeesToPaise, type ListingDTO, type ListingKind, type PropertyDTO } from "@/contracts";
 import { ApiError } from "@/lib/api";
 import { BuildingArt, ButtonLink, Callout, Panel, Check, ErrorText, Field, Segmented } from "@/components/common";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/form-select";
@@ -15,7 +16,7 @@ export type SubmitIntent = "draft" | "publish" | "save";
 
 /**
  * "Add a listing" screen from the design, used for new and existing listings.
- * Real: everything except minimum score (Phase 4), shown disabled. Maintenance terms live on the property
+ * Phase 4: optional minimum HomeTrust score for applicants (a guide, not a hard block). Maintenance terms live on the property
  * (repair credit cap) and the lease (response times), so the editor only explains them.
  */
 export function ListingEditor({
@@ -35,6 +36,7 @@ export function ListingEditor({
   const [kind, setKind] = useState<ListingKind>(initial?.kind ?? initialKind);
   const [title, setTitle] = useState(initial?.title ?? `${property.bedrooms} BHK, ${property.title}, ${property.locality}`);
   const [price, setPrice] = useState(r(initial ? (initial.kind === "RENT" ? initial.rentPaise : initial.salePricePaise) : null));
+  const [minScore, setMinScore] = useState<number | null>(initial?.minScore ?? null);
   const [err, setErr] = useState<unknown>(null);
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState<SubmitIntent | null>(null);
@@ -61,6 +63,7 @@ export function ListingEditor({
             minLeaseMonths: Number(f.get("minLeaseMonths")),
             preferredTenants: f.get("preferredTenants"),
             petsAllowed: f.get("petsAllowed") === "on",
+            minScore,
           }
         : { ...common, salePricePaise: money("price"), priceNegotiable: f.get("priceNegotiable") === "on" };
     setBusy(intent);
@@ -139,10 +142,18 @@ export function ListingEditor({
         <Panel>
           <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">{kind === "RENT" ? "Tenant terms" : "Terms"}</h2>
           {kind === "RENT" && (
-            <div className="opacity-70" title="Minimum score arrives with HomeTrust in Phase 4">
-              <div className="mb-1.5 flex items-baseline justify-between gap-2"><span className="font-semibold">Minimum tenant score <span className="text-xs font-normal text-muted-foreground">· Phase 4</span></span><span className="font-display text-2xl font-bold">650</span></div>
-              <Slider min={300} max={900} defaultValue={[650]} disabled className="my-2 w-full" aria-label="Minimum tenant score (available in Phase 4)" />
-              <div className="flex justify-between text-xs text-muted-foreground"><span>300</span><span>Applicants below this see what they can do to qualify, like a guarantor</span><span>900</span></div>
+            <div>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <Check checked={minScore != null} onCheckedChange={(on) => setMinScore(on ? 650 : null)}><span className="font-semibold">Minimum HomeTrust score for applicants</span></Check>
+                <span className={cn("font-display text-2xl font-bold", minScore == null && "text-muted-foreground")}>{minScore ?? "None"}</span>
+              </div>
+              {minScore != null && (
+                <>
+                  <Slider min={300} max={900} step={10} value={[minScore]} onValueChange={(v) => setMinScore(v[0] ?? 650)} className="my-2 w-full" aria-label="Minimum tenant HomeTrust score" />
+                  <div className="flex justify-between gap-3 text-xs text-muted-foreground"><span>300</span><span className="text-center">Tenants see it before they apply. Anyone below can still apply and offer a higher deposit or a guarantor.</span><span>900</span></div>
+                </>
+              )}
+              {minScore == null && <div className="text-xs text-muted-foreground">Optional. New tenants start around 660 while they build history, so a high minimum may put off good first-time renters.</div>}
             </div>
           )}
           {kind === "RENT" && (

@@ -93,7 +93,7 @@ function ListingPage({ id }: { id: string }) {
               )}
               <div>
                 {(l.kind === "RENT"
-                  ? [["Rent", `${formatINR(l.rentPaise ?? 0)} /month`], ["Deposit", formatINR(l.depositPaise ?? 0)], ["Available", new Date(l.availableFrom).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })], ["Preferred", label(l.preferredTenants ?? "ANY")], ["Min. lease", `${l.minLeaseMonths} months`]]
+                  ? [["Rent", `${formatINR(l.rentPaise ?? 0)} /month`], ["Deposit", formatINR(l.depositPaise ?? 0)], ["Available", new Date(l.availableFrom).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })], ["Preferred", label(l.preferredTenants ?? "ANY")], ["Min. lease", `${l.minLeaseMonths} months`], ["Min. score", l.minScore ? `${l.minScore}+` : "None"]]
                   : [["Asking", formatINR(l.salePricePaise ?? 0)], ["Negotiable", l.priceNegotiable ? "Yes" : "No"], ["Possession", new Date(l.availableFrom).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })]]
                 ).map(([k, v]) => <Row key={k} k={k} v={v} />)}
               </div>
