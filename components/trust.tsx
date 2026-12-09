@@ -24,6 +24,7 @@ import { api } from "@/lib/api";
 import { putFile } from "@/lib/maintenance";
 import { currentFy, downloadFile, openSignedFile, useMyReviews, useReceipts, useUserReviews, useUserTrust } from "@/lib/trust";
 import { cn } from "@/lib/utils";
+import { CategoryAverages, distributionOf, RatingSummary, ReviewItem, VisibilityNote } from "@/components/reviews";
 
 const fmtDay = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const daysLeft = (s: string) => Math.max(0, Math.ceil((new Date(s).getTime() - Date.now()) / 86_400_000));
@@ -175,8 +176,6 @@ export function ReviewCard({ review, perspective, canReport }: { review: ReviewD
         <p className="text-sm">“{review.comment}”</p>
       ) : review.hidden ? (
         <p className="text-[13px] italic text-muted-foreground">Comment hidden by HomeLedger{review.hiddenReason && perspective === "given" ? `: ${review.hiddenReason}` : ""}.</p>
-      ) : review.hasComment ? (
-        <p className="text-[13px] italic text-muted-foreground">Comments are shown to people with an open enquiry or lease with them.</p>
       ) : null}
       {canReport && review.comment && !review.hidden && <div className="-ml-2"><ReportButton review={review} /></div>}
     </div>
@@ -420,24 +419,49 @@ export function RatingPrompts({ ticketId, limit = 3 }: { ticketId?: string; limi
   );
 }
 
-/** Another user's ratings and verification (owner looking at a tenant or applicant). Comments show when D5.2 allows. */
-export function UserTrustBlock({ userId, badges }: { userId: string; badges?: string[] }) {
+/**
+ * A tenant's ratings from past owners, as an owner sees them (tenant or applicant). D5.2 (2026-12-09): only owners
+ * who leased to the tenant, or have an open enquiry from them, can see these; anyone else gets nothing back.
+ */
+export function UserTrustBlock({ userId, badges, context }: { userId: string; badges?: string[]; context?: string }) {
   const q = useUserReviews(userId);
   const trust = useUserTrust(userId, badges === undefined);
+  const [all, setAll] = useState(false);
   const d = q.data;
   const shown = badges ?? trust.data?.badges;
+  const first = d?.name.split(" ")[0] ?? "this tenant";
+  if (!d) return <span className="text-[13px] text-muted-foreground">{q.isError ? "Ratings are unavailable right now." : "Loading ratings…"}</span>;
+  const items = all ? d.items : d.items.slice(0, 3);
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex flex-wrap items-center gap-3">
-        {d ? <RatingLine average={d.average} count={d.count} /> : <span className="text-[13px] text-muted-foreground">Loading ratings…</span>}
-        {shown && <Badges badges={shown} empty={<span className="text-[13px] text-muted-foreground">No verification yet</span>} />}
-      </div>
-      {d && d.questions.length > 0 && (
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground">
-          {d.questions.map((x) => <span key={x.key}>{x.label}: <b className="text-foreground">{x.average.toFixed(1)}</b></span>)}
-        </div>
+    <div className="flex flex-col gap-4">
+      {shown && <Badges badges={shown} empty={<span className="text-[13px] text-muted-foreground">No verification yet</span>} />}
+      {!d.ratingsVisible ? (
+        <VisibilityNote kind="private" title={`${first}'s ratings are private`}>
+          Owners see a tenant&apos;s ratings only while they have an open enquiry or a lease with them.
+        </VisibilityNote>
+      ) : (
+        <>
+          <VisibilityNote kind="private" title={d.access === "lease" ? `You can see ${first}'s ratings because you have leased to ${first}` : `You can see ${first}'s ratings because ${first} has an open enquiry${context ? ` on ${context}` : " with you"}`}>
+            Tenant ratings and comments are private. Only owners {first} has leased from, and owners {first} is enquiring with, can see them.{d.access === "enquiry" ? " If you decline the enquiry or it closes, they are hidden again." : ""}
+          </VisibilityNote>
+          {d.count === 0 ? (
+            <p className="text-sm text-muted-foreground">No ratings from owners yet.</p>
+          ) : (
+            <>
+              <RatingSummary average={d.average} count={d.count} who={d.count === 1 ? "owner rating" : "owner ratings"} distribution={distributionOf(d.items.map((r) => r.rating))} />
+              {d.questions.length > 0 && <div className="border-t border-line-soft pt-4"><CategoryAverages items={d.questions} /></div>}
+              <div className="border-t border-line-soft pt-2">
+                {items.map((r) => (
+                  <ReviewItem key={r.id} review={r} meta={r.kind === "TENANCY" ? `Owner · ${r.property.title}` : `Repair ticket · ${r.subject}`} />
+                ))}
+              </div>
+              {d.items.length > 3 && (
+                <Button variant="link" className="h-auto self-start p-0" onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `Show all ${d.items.length} ratings`}</Button>
+              )}
+            </>
+          )}
+        </>
       )}
-      {d?.items.slice(0, 3).map((r) => <ReviewCard key={r.id} review={r} perspective="public" />)}
     </div>
   );
 }

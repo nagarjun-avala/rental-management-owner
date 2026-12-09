@@ -65,7 +65,7 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
         {active ? (score.data ? <TenantScoreBlock data={score.data} /> : <div className="text-sm text-muted-foreground">{score.isLoading ? "Loading…" : "Not available right now."}</div>) : <div className="text-sm text-muted-foreground">You&apos;ll see your tenant&apos;s score once they accept the lease.</div>}
       </div>
       <div>
-        <div className="mb-2.5 font-semibold">Ratings from owners</div>
+        <div className="mb-2.5 font-semibold">Ratings from past owners</div>
         <UserTrustBlock userId={l.tenantId} />
       </div>
       <div className="flex flex-wrap gap-2.5 border-t pt-4">
@@ -94,8 +94,8 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
       <Callout tone="muted"><span className="whitespace-pre-line text-foreground">{e.message}</span>{e.moveInDate && <div className="mt-1">Wants to move in {d(e.moveInDate)}</div>}</Callout>
       <ApplicantScore e={e} compact={false} />
       <div>
-        <div className="mb-2.5 font-semibold">Verification and ratings</div>
-        <UserTrustBlock userId={e.fromUser.id} badges={e.applicantTrust?.badges} />
+        <div className="mb-2.5 font-semibold">Verification and ratings from past owners</div>
+        <UserTrustBlock userId={e.fromUser.id} badges={e.applicantTrust?.badges} context={e.listing.title} />
       </div>
       <EnquiryList items={[e]} canLease />
     </Panel>
