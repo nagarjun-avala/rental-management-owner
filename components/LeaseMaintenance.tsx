@@ -89,6 +89,14 @@ function ProposeForm({ lease, d }: { lease: LeaseDTO; d: DepositSettlementDTO })
           <Button type="button" variant="ghost" size="icon" aria-label="Remove deduction" onClick={() => setRows((rs) => rs.filter((_, n) => n !== i))}><Trash2Icon /></Button>
         </div>
       ))}
+      {d.unpaidRentPaise > 0 && (
+        <Callout tone="muted">
+          {lease.tenant.name} still owes {formatINR(d.unpaidRentPaise)} rent. To take it from the deposit, add an &quot;Unpaid rent&quot; deduction: it pays those rent invoices when agreed, so the rent isn&apos;t charged twice.
+          {!rows.some((r) => r.category === "UNPAID_RENT") && (
+            <Button type="button" variant="link" size="sm" className="h-auto px-1" disabled={rows.length >= 20} onClick={() => setRows((rs) => [...rs, { category: "UNPAID_RENT", label: "Unpaid rent", amount: String(d.unpaidRentPaise / 100), note: "" }])}>Add it</Button>
+          )}
+        </Callout>
+      )}
       <Button type="button" variant="outline" size="sm" className="self-start" disabled={rows.length >= 20} onClick={() => setRows((rs) => [...rs, blank()])}><PlusIcon /> Add a deduction</Button>
       <div className="flex flex-col gap-1">
         <Row k="Deposit held" v={formatINR(d.depositPaise)} />
@@ -135,6 +143,7 @@ function DepositPanel({ lease }: { lease: LeaseDTO }) {
           <Row k="Deposit held" v={formatINR(d.depositPaise)} />
           {d.deductions.map((x, n) => <Row key={n} k={`${maintenanceLabel(x.category)}: ${x.label}`} v={<span className="text-bad-fg">−{formatINR(x.amountPaise)}</span>} />)}
           {d.deductionsPaise !== d.deductions.reduce((s, x) => s + x.amountPaise, 0) && <Row k="Deductions after HomeLedger's decision" v={<span className="text-bad-fg">−{formatINR(d.deductionsPaise)}</span>} />}
+          {d.rentSettledPaise > 0 && <Row k="Of which paid unpaid rent invoices" v={formatINR(d.rentSettledPaise)} />}
           {d.creditsPaise > 0 && <Row k="Unused repair credit" v={`+${formatINR(d.creditsPaise)}`} />}
           <Row k="Refund to tenant" v={<b className="text-lg">{formatINR(d.refundPaise)}</b>} strong />
         </div>
