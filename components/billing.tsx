@@ -2,7 +2,7 @@
 /** Phase 2 building blocks for the owner screens: invoice pills and breakdown, record/confirm/reject/void, payout account. */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { billingLabel, formatINR, OFFLINE_METHODS, rupeesToPaise, type InvoiceDTO, type PaymentDTO } from "@/contracts";
+import { billingLabel, formatINR, OFFLINE_METHODS, rupeesToPaise, UPI_ID_RE, type InvoiceDTO, type PaymentDTO, type RentUpiDTO } from "@/contracts";
 import { ErrorText, Field, Pill, Row, toneFor } from "@/components/common";
 import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import { usePayoutAccount } from "@/lib/queries";
+import { usePayoutAccount, useRentUpi } from "@/lib/queries";
 
 export const fmtShort = (s: string) => new Date(s.length === 10 ? `${s}T00:00:00Z` : s).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: s.length === 10 ? "UTC" : undefined });
 export const fmtDate = (s: string) => new Date(s.length === 10 ? `${s}T00:00:00Z` : s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: s.length === 10 ? "UTC" : undefined });
@@ -132,7 +132,94 @@ export function ConfirmPaymentButton({ payment }: { payment: PaymentDTO }) {
   );
 }
 
-/** Where online rent is paid out: a Razorpay Route linked account. */
+/** Opens the tenant's receipt (screenshot or PDF) in a new tab through a short-lived link. */
+export function ViewProofButton({ payment }: { payment: PaymentDTO }) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!payment.hasProof) return <span className="text-xs text-muted-foreground">No receipt attached</span>;
+  async function open() {
+    setError(null);
+    setBusy(true);
+    // Open the tab first (popup blockers allow it inside the click), then point it at the signed link.
+    const tab = window.open("", "_blank");
+    try {
+      const r = await api<{ url: string }>(`/payments/${payment.id}/proof`);
+      if (tab) tab.location.href = r.url;
+      else window.location.href = r.url;
+    } catch (e) {
+      tab?.close();
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={open} disabled={busy}>{busy ? "Opening…" : "View receipt"}</Button>
+      {error && <span className="text-xs text-bad-fg">{error}</span>}
+    </>
+  );
+}
+
+/** The UPI ID tenants pay rent to directly. Tenants get a QR / UPI link with the amount filled in, then send the UTR and receipt. */
+export function RentUpiPanel() {
+  const qc = useQueryClient();
+  const q = useRentUpi();
+  const [editing, setEditing] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const m = useMutation({
+    mutationFn: (upiId: string | null) => api<RentUpiDTO>("/payout-account/upi", { method: "PUT", json: { upiId } }),
+    onSuccess: (d) => {
+      qc.setQueryData(["rent-upi"], d);
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+      setEditing(false);
+    },
+  });
+  const upiId = q.data?.upiId ?? null;
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError(null);
+    const v = String(new FormData(e.currentTarget).get("upiId") ?? "").trim().toLowerCase();
+    if (!UPI_ID_RE.test(v)) return setFormError("UPI IDs look like name@okhdfcbank. Find yours in your UPI app's profile.");
+    m.mutate(v);
+  }
+  return (
+    <section className="flex flex-col gap-2 rounded-2xl bg-accent px-7 py-6 text-accent-foreground">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-bold">Rent by UPI</h2>
+        {upiId && <Pill tone="good">On</Pill>}
+      </div>
+      {q.isLoading ? null : upiId && !editing ? (
+        <>
+          <div className="font-mono text-sm">{upiId}</div>
+          <div className="text-sm">Tenants see a UPI QR code and pay link with the rent filled in. The money comes straight to you. They send the UTR and a receipt, and you confirm it here.</div>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className="bg-card" onClick={() => setEditing(true)}>Change UPI ID</Button>
+            <Button variant="ghost" size="sm" onClick={() => m.mutate(null)} disabled={m.isPending}>Turn off</Button>
+          </div>
+          {m.error && <ErrorText error={m.error} />}
+        </>
+      ) : (
+        <>
+          <div className="text-sm">Add the UPI ID rent should be paid to. Tenants then get a QR code and pay link with the amount filled in.</div>
+          <form onSubmit={submit} className="mt-1 grid gap-2.5 text-foreground">
+            <Field label={<span className="text-accent-foreground">Your UPI ID</span>} error={formError ?? undefined}>
+              <Input name="upiId" defaultValue={upiId ?? ""} autoComplete="off" autoCapitalize="none" spellCheck={false} required className="bg-card font-mono" placeholder="yourname@okhdfcbank" />
+            </Field>
+            {m.error && <ErrorText error={m.error} />}
+            <div className="flex gap-2">
+              <Button type="submit" disabled={m.isPending}>{m.isPending ? "Saving…" : "Save UPI ID"}</Button>
+              {editing && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}
+            </div>
+            <span className="text-xs text-accent-foreground">Double-check it: rent goes to whatever UPI ID you enter. Most banks cap UPI to a person at ₹1 lakh a day, so bigger amounts need a bank transfer.</span>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Where online rent is paid out: a Razorpay Route linked account. Hidden when the server has no online gateway. */
 export function PayoutAccountPanel() {
   const q = usePayoutAccount();
   const refresh = useRefresh();
@@ -151,6 +238,7 @@ export function PayoutAccountPanel() {
     m.mutate(Object.fromEntries(["beneficiaryName", "accountNumber", "confirmAccountNumber", "ifsc"].map((k) => [k, String(f.get(k) ?? "")])));
   }
   const fe = (m.error as { fieldErrors?: Record<string, string[]> } | null)?.fieldErrors ?? {};
+  if (q.data?.gateway === "NONE") return null;
   return (
     <section className="flex flex-col gap-2 rounded-2xl bg-accent px-7 py-6 text-accent-foreground">
       <div className="flex items-center justify-between gap-3">

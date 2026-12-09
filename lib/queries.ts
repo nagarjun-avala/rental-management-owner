@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import type { EnquiryDTO, InvoiceFilter, InvoiceListDTO, LeaseDTO, ListingDTO, OwnerRentSummaryDTO, PayoutAccountDTO, PropertyDTO } from "@/contracts";
+import type { EnquiryDTO, InvoiceFilter, InvoiceListDTO, LeaseDTO, ListingDTO, OwnerRentSummaryDTO, PayoutAccountDTO, PropertyDTO, RentUpiDTO } from "@/contracts";
 import { api } from "./api";
 
 export type OwnerListing = ListingDTO & { enquiryCount: number };
@@ -43,4 +43,5 @@ export const useInvoices = (filter: InvoiceFilter = "ALL", leaseId?: string, opt
   });
 export const useRentSummary = () => useQuery({ queryKey: ["invoices", "summary"], queryFn: () => api<OwnerRentSummaryDTO>("/invoices/summary") });
 export const usePayoutAccount = () =>
-  useQuery({ queryKey: ["payout-account"], queryFn: () => api<{ account: PayoutAccountDTO | null; gateway: "MOCK" | "RAZORPAY" }>("/payout-account") });
+  useQuery({ queryKey: ["payout-account"], queryFn: () => api<{ account: PayoutAccountDTO | null; gateway: "MOCK" | "RAZORPAY" | "NONE" }>("/payout-account") });
+export const useRentUpi = () => useQuery({ queryKey: ["rent-upi"], queryFn: () => api<RentUpiDTO>("/payout-account/upi") });

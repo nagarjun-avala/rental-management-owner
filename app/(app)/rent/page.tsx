@@ -4,7 +4,7 @@ import { useState } from "react";
 import { billingLabel, formatINR, type InvoiceFilter, type LeaseDTO } from "@/contracts";
 import { BellIcon, FileTextIcon, LandmarkIcon, WalletIcon } from "lucide-react";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, Pill, Stat } from "@/components/common";
-import { ConfirmPaymentButton, fmtShort, InvoicePill, paymentNote, PayoutAccountPanel, periodLabel, ReasonDialog, RecordPaymentDialog } from "@/components/billing";
+import { ConfirmPaymentButton, fmtShort, InvoicePill, paymentNote, PayoutAccountPanel, periodLabel, ReasonDialog, RecordPaymentDialog, RentUpiPanel, ViewProofButton } from "@/components/billing";
 import { Button } from "@/components/ui/button";
 import { useInvoices, useLeases, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -63,14 +63,15 @@ function RentView() {
       {toConfirm.length > 0 && (
         <Panel className="gap-2 border-primary shadow-[0_0_0_1px_var(--primary)]">
           <h2 className="font-display text-[16.5px] font-bold tracking-[-.02em]">Waiting for you: did you receive these?</h2>
-          <p className="text-sm text-muted-foreground">Your tenants say they paid you directly. Confirm what reached you so the invoice is marked paid.</p>
+          <p className="text-sm text-muted-foreground">Your tenants say they paid you directly. Check the receipt and that the money (and UTR) shows in your bank or UPI app, then confirm so the invoice is marked paid.</p>
           {toConfirm.map(({ p, i }) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3">
               <div className="min-w-0">
                 <div className="font-semibold">{i.tenant.name} · {formatINR(p.amountPaise)}{p.method ? ` by ${billingLabel(p.method)}` : ""}</div>
-                <div className="text-sm text-muted-foreground">{periodLabel(i)} · {i.property.title} · paid {p.paidAt ? fmtShort(p.paidAt) : ""}{p.reference ? ` · ref ${p.reference}` : ""}</div>
+                <div className="text-sm text-muted-foreground">{periodLabel(i)} · {i.property.title} · paid {p.paidAt ? fmtShort(p.paidAt) : ""}{p.reference ? ` · ${p.method === "UPI" ? "UTR" : "ref"} ${p.reference}` : ""}</div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <ViewProofButton payment={p} />
                 <ConfirmPaymentButton payment={p} />
                 <ReasonDialog
                   title="Didn't receive it?"
@@ -153,6 +154,7 @@ function RentView() {
           )}
         </Panel>
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-6">
+          <RentUpiPanel />
           <PayoutAccountPanel />
           <Panel className="gap-0">
             <h2 className="mb-1 font-display text-[16.5px] font-bold tracking-[-.02em]">Rent rules</h2>
