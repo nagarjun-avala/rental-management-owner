@@ -6,8 +6,10 @@ import { api } from "@/lib/api";
 import { Avatar, ButtonLink, Empty, Pill, toneFor } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Badges, RatingLine } from "@/components/trust";
+import { ApplicantScore } from "@/components/OwnerScore";
 
-export function EnquiryList({ items, showListing = false, canLease = false }: { items: EnquiryDTO[]; showListing?: boolean; canLease?: boolean }) {
+/** showScore: show each applicant's HomeTrust score (if they shared it) under their message, for pages without a separate applicant panel. */
+export function EnquiryList({ items, showListing = false, canLease = false, showScore = false }: { items: EnquiryDTO[]; showListing?: boolean; canLease?: boolean; showScore?: boolean }) {
   const qc = useQueryClient();
   const setStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => api(`/enquiries/${id}`, { method: "PATCH", json: { status } }),
@@ -36,6 +38,7 @@ export function EnquiryList({ items, showListing = false, canLease = false }: { 
           </div>
           {showListing && <Link href={`/listings/${e.listingId}`} className="text-sm font-semibold text-accent-foreground">{e.listing.title}</Link>}
           <p className="whitespace-pre-line">{e.message}</p>
+          {showScore && e.listing.kind === "RENT" && <ApplicantScore e={e} />}
           <p className="text-[13px] text-muted-foreground">
             {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
             {e.moveInDate && ` · wants to move in ${new Date(e.moveInDate).toLocaleDateString("en-IN")}`}
