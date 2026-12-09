@@ -45,6 +45,7 @@ export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
       {i.lateFeePaise > 0 && <Row k={lateFeeLabel(i)} v={formatINR(i.lateFeePaise)} />}
       {i.paidPaise > 0 && <Row k="Paid" v={`−${formatINR(i.paidPaise)}`} />}
       <Row k="Left to pay" v={formatINR(i.outstandingPaise)} strong />
+      {i.backdated && <p className="text-xs text-muted-foreground">Due before the tenant accepted the lease, so no late fee and no HomeTrust impact. If it was already paid to you, record the payment; if it isn&apos;t owed, void it.</p>}
     </div>
   );
 }
