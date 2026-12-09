@@ -26,7 +26,7 @@ export function EnquiryList({ items, showListing = false, canLease = false }: { 
                 <div className="text-[13px] text-muted-foreground">{e.fromUser.email}{e.phone ? ` · ${e.phone}` : ""}</div>
                 {e.applicantTrust && (
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <RatingLine average={e.applicantTrust.rating.average} count={e.applicantTrust.rating.count} />
+                    {e.applicantTrust.rating && <RatingLine average={e.applicantTrust.rating.average} count={e.applicantTrust.rating.count} />}
                     <Badges badges={e.applicantTrust.badges} />
                   </div>
                 )}

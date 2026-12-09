@@ -15,7 +15,7 @@ export function useUserReviews(userId?: string) {
 export function useUserTrust(userId?: string, enabled = true) {
   return useQuery({
     queryKey: ["trust", "user", userId],
-    queryFn: () => api<{ badges: string[]; rating: { average: number | null; count: number } }>(`/users/${userId}/trust`),
+    queryFn: () => api<{ badges: string[]; rating: { average: number | null; count: number } | null }>(`/users/${userId}/trust`),
     enabled: !!userId && enabled,
   });
 }
