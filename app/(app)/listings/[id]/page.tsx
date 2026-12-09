@@ -136,7 +136,7 @@ function ListingPage({ id }: { id: string }) {
         >
           {l.kind === "RENT" ? "Applicants" : "Enquiries"}
         </PanelTitle>
-        {enquiries.isLoading ? <Loading /> : <EnquiryList items={enquiries.data?.items ?? []} canLease={editable} />}
+        {enquiries.isLoading ? <Loading /> : <EnquiryList items={enquiries.data?.items ?? []} canLease={editable} showScore />}
       </Panel>
     </Page>
   );
