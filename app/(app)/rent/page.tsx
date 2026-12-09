@@ -1,7 +1,7 @@
 "use client";
 import { RequireAuth } from "@/lib/auth";
 import { useState } from "react";
-import { billingLabel, formatINR, type InvoiceFilter, type LeaseDTO } from "@/contracts";
+import { billingLabel, formatINR, lateFeeTermsText, type InvoiceFilter, type LeaseDTO } from "@/contracts";
 import { BellIcon, FileTextIcon, LandmarkIcon, WalletIcon } from "lucide-react";
 import { Callout, Empty, Loading, Page, PageTitle, Panel, Pill, Stat } from "@/components/common";
 import { ConfirmPaymentButton, fmtShort, InvoicePill, paymentNote, PayoutAccountPanel, periodLabel, ReasonDialog, RecordPaymentDialog, RentUpiPanel, ViewProofButton } from "@/components/billing";
@@ -19,7 +19,7 @@ function Rules({ l }: { l: LeaseDTO }) {
       <div className="mb-1.5 font-semibold">{l.property.title}</div>
       {[
         ["Rent due", `Day ${l.rentDueDay} of each month`],
-        ["Late fee", l.lateFeePerDayPaise ? `${formatINR(l.lateFeePerDayPaise)}/day after ${l.lateFeeGraceDays} days' grace` : "None"],
+        ["Late fee", lateFeeTermsText(l)],
         ["Yearly increase", l.escalationBps ? bps(l.escalationBps) : "None"],
         ["Repair credit limit", `${bps(l.repairCreditCapBps)} of one month`],
       ].map(([k, v]) => (

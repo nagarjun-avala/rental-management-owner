@@ -29,6 +29,12 @@ export function paymentNote(p: PaymentDTO) {
   return `${formatINR(p.amountPaise)} ${how}${p.paidAt ? `, ${fmtShort(p.paidAt)}` : ""}`;
 }
 
+/** "Late fee", plus the lease's cap for this invoice when there is one. */
+export function lateFeeLabel(i: InvoiceDTO) {
+  if (i.lateFeeCapPaise == null) return "Late fee";
+  return i.lateFeePaise >= i.lateFeeCapPaise ? `Late fee (capped at ${formatINR(i.lateFeeCapPaise)})` : `Late fee (max ${formatINR(i.lateFeeCapPaise)})`;
+}
+
 export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
   const prorated = i.kind === "RENT" && i.billedDays < i.monthDays;
   return (
@@ -36,7 +42,7 @@ export function InvoiceBreakdown({ i }: { i: InvoiceDTO }) {
       {i.rentPaise > 0 && <Row k={prorated ? `Rent, ${i.billedDays} of ${i.monthDays} days` : "Rent"} v={formatINR(i.rentPaise)} />}
       {i.maintenancePaise > 0 && <Row k="Maintenance" v={formatINR(i.maintenancePaise)} />}
       {i.depositPaise > 0 && <Row k="Security deposit" v={formatINR(i.depositPaise)} />}
-      {i.lateFeePaise > 0 && <Row k="Late fee" v={formatINR(i.lateFeePaise)} />}
+      {i.lateFeePaise > 0 && <Row k={lateFeeLabel(i)} v={formatINR(i.lateFeePaise)} />}
       {i.paidPaise > 0 && <Row k="Paid" v={`−${formatINR(i.paidPaise)}`} />}
       <Row k="Left to pay" v={formatINR(i.outstandingPaise)} strong />
     </div>
