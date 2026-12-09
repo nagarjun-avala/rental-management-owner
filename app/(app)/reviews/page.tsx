@@ -1,6 +1,7 @@
 "use client";
 import { Empty, Loading, Page, PageTitle, Panel, PanelTitle } from "@/components/common";
 import { PendingReviewRow, RatingLine, ReviewCard } from "@/components/trust";
+import { VisibilityNote } from "@/components/reviews";
 import { RequireAuth } from "@/lib/auth";
 import { useMyReviews } from "@/lib/trust";
 
@@ -24,6 +25,9 @@ function Reviews() {
             <PanelTitle sub="Rate within the window: 30 days after a lease ends, 14 days after a repair is confirmed">To rate</PanelTitle>
             {d.pending.length ? d.pending.map((p) => <PendingReviewRow key={`${p.kind}-${p.ticketId ?? p.leaseId}`} item={p} />) : <Empty>Nothing to rate right now.</Empty>}
           </Panel>
+          <VisibilityNote kind="public" title="Your ratings and comments from tenants are visible to every tenant">
+            They show on your owner profile, and each home&apos;s own rating shows on its search card. Ratings you give a tenant are seen only by owners that tenant leases from or enquires with.
+          </VisibilityNote>
           <Panel>
             <PanelTitle sub="Ratings count toward your HomeTrust score. Ratings from people with a higher score count more.">Ratings you received</PanelTitle>
             {d.received.length ? d.received.map((r) => <ReviewCard key={r.id} review={r} perspective="received" canReport />) : <Empty>No ratings yet. They show here once they open.</Empty>}

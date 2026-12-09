@@ -1,4 +1,4 @@
-import { formatINR, label, type LeaseDTO } from "@/contracts";
+import { formatINR, label, lateFeeCapText, type LeaseDTO } from "@/contracts";
 import { useState } from "react";
 import { CheckIcon } from "lucide-react";
 import { Avatar, BuildingArt, Field, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
@@ -18,6 +18,7 @@ export function LeaseDetails({ lease: l }: { lease: LeaseDTO }) {
     ["Rent due", `Day ${l.rentDueDay} of each month`],
     ["Grace period", `${l.lateFeeGraceDays} days`],
     ["Late fee", l.lateFeePerDayPaise ? `${formatINR(l.lateFeePerDayPaise)} per day after grace` : "None"],
+    ...(l.lateFeePerDayPaise ? ([["Late fee cap", lateFeeCapText(l) ? `${lateFeeCapText(l)} per invoice` : "No cap"]] as [string, string][]) : []),
     ["Security deposit", formatINR(l.depositPaise)],
     ["Annual escalation", `${(l.escalationBps / 100).toFixed(2).replace(/\.00$/, "")}%`],
   ];

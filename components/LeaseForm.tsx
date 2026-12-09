@@ -1,8 +1,9 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { paiseToRupees, rupeesToPaise, type LeaseDTO } from "@/contracts";
+import { paiseToRupees, rupeesToPaise, type LateFeeCapType, type LeaseDTO } from "@/contracts";
 import { ApiError } from "@/lib/api";
 import { ErrorText, Field } from "@/components/common";
+import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +17,12 @@ export interface LeaseDefaults {
   months?: number | null;
 }
 
+const CAP_OPTIONS = [
+  { value: "NONE", label: "No cap" },
+  { value: "PERCENT_OF_RENT", label: "Share of the month's rent (%)" },
+  { value: "FIXED", label: "Fixed amount (₹)" },
+] as const;
+
 const addMonths = (iso: string, m: number) => {
   const d = new Date(iso);
   d.setMonth(d.getMonth() + m);
@@ -28,6 +35,7 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
   const [err, setErr] = useState<unknown>(null);
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const [capType, setCapType] = useState<LateFeeCapType>(initial?.lateFeeCapType ?? "NONE");
   const r = (p: number | null | undefined) => (p == null ? "" : String(paiseToRupees(p)));
   const start = initial?.startDate ?? defaults?.startDate ?? new Date().toISOString().slice(0, 10);
   const end = initial?.endDate ?? addMonths(start, defaults?.months ?? 11);
@@ -48,6 +56,9 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
       escalationBps: Math.round(n("escalation") * 100),
       lateFeeGraceDays: n("lateFeeGraceDays"),
       lateFeePerDayPaise: rupeesToPaise(n("lateFee")),
+      lateFeeCapType: capType,
+      lateFeeCapBps: capType === "PERCENT_OF_RENT" ? Math.round(n("lateFeeCapPct") * 100) : 0,
+      lateFeeCapPaise: capType === "FIXED" ? rupeesToPaise(n("lateFeeCapRupees")) : 0,
       ackHoursUrgent: n("ackHoursUrgent"),
       ackHoursNormal: n("ackHoursNormal"),
       terms: f.get("terms"),
@@ -86,6 +97,15 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
         <Field label="Annual escalation (%)" error={fe.escalationBps?.[0]}><Input name="escalation" type="number" step="0.01" min={0} max={50} defaultValue={(v?.escalationBps ?? 500) / 100} /></Field>
         <Field label="Late fee (₹/day)" error={fe.lateFeePerDayPaise?.[0]}><Input name="lateFee" type="number" min={0} defaultValue={r(v?.lateFeePerDayPaise) || "0"} /></Field>
         <Field label="Late fee grace (days)" error={fe.lateFeeGraceDays?.[0]}><Input name="lateFeeGraceDays" type="number" min={0} max={30} defaultValue={v?.lateFeeGraceDays ?? 3} /></Field>
+        <Field label="Late fee cap" hint="Most late fee one month's invoice can carry" error={fe.lateFeeCapType?.[0]}>
+          <FormSelect aria-label="Late fee cap" value={capType} onValueChange={(x) => setCapType(x as LateFeeCapType)} options={CAP_OPTIONS} />
+        </Field>
+        {capType === "PERCENT_OF_RENT" && (
+          <Field label="Cap (% of the month's rent)" error={fe.lateFeeCapBps?.[0]}><Input name="lateFeeCapPct" type="number" step="0.01" min={0.01} max={100} required defaultValue={v?.lateFeeCapBps ? v.lateFeeCapBps / 100 : 10} /></Field>
+        )}
+        {capType === "FIXED" && (
+          <Field label="Cap (₹ per invoice)" error={fe.lateFeeCapPaise?.[0]}><Input name="lateFeeCapRupees" type="number" min={1} required defaultValue={v?.lateFeeCapPaise ? r(v.lateFeeCapPaise) : "1000"} /></Field>
+        )}
         <Field label="Reply to urgent tickets within (hours)" error={fe.ackHoursUrgent?.[0]}><Input name="ackHoursUrgent" type="number" min={1} max={72} defaultValue={v?.ackHoursUrgent ?? 4} /></Field>
         <Field label="Reply to other tickets within (hours)" hint="The repair credit limit is set on the property page" error={fe.ackHoursNormal?.[0]}><Input name="ackHoursNormal" type="number" min={1} max={168} defaultValue={v?.ackHoursNormal ?? 48} /></Field>
       </div>
