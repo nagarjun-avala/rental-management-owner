@@ -24,7 +24,7 @@ function Reports() {
       <PageTitle
         eyebrow="Reports"
         title="Income statement"
-        sub="Rent billed and received per property for a financial year (April to March), with repair credits, late fees, deposit deductions and vacant days. Handy for your ITR and your CA."
+        sub="Rent billed and received per property for a financial year (April to March), with repair credits, late fees, deposit deductions and vacant days (counted from the day you added each home). Handy for your ITR and your CA."
         action={
           <>
             <select aria-label="Financial year" value={fy} onChange={(e) => setFy(Number(e.target.value))} className="h-10 rounded-[10px] border bg-card px-3 text-sm">
