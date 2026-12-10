@@ -2,10 +2,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockIcon, MailIcon } from "lucide-react";
 import type { NotificationPreferencesDTO, NotificationPreferencesInput } from "@/contracts";
-import { Callout, ErrorText, Loading, Page, PageTitle, Panel, PanelTitle } from "@/components/common";
+import { Callout, ErrorText, Loading, Panel, PanelTitle } from "@/components/common";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
-import { RequireAuth } from "@/lib/auth";
 
 const KEY = ["notification-preferences"];
 
@@ -32,12 +31,7 @@ function EmailSettings() {
   const d = q.data;
 
   return (
-    <Page narrow>
-      <PageTitle
-        eyebrow="Settings"
-        title="Email notifications"
-        sub="Everything still shows under the bell in HomeLedger. Choose what also comes to your inbox."
-      />
+    <>
       {q.isLoading && <Loading />}
       <ErrorText error={q.error ?? save.error} />
       {d && (
@@ -46,8 +40,15 @@ function EmailSettings() {
             <Callout tone="muted">HomeLedger isn&apos;t sending emails yet. Your choices are saved and will apply once email is switched on.</Callout>
           )}
           <Panel>
-            <PanelTitle sub={<span className="inline-flex items-center gap-1.5"><MailIcon className="size-3.5" /> Emails go to {d.emailAddress}</span>}>
-              What we email you
+            <PanelTitle
+              sub={
+                <>
+                  Everything still shows under the bell in HomeLedger. Choose what also comes to your inbox.
+                  <span className="mt-1 flex items-center gap-1.5"><MailIcon className="size-3.5" /> Emails go to {d.emailAddress}</span>
+                </>
+              }
+            >
+              Email notifications
             </PanelTitle>
             <div>
               {d.categories.map((c) => (
@@ -74,14 +75,10 @@ function EmailSettings() {
           </Panel>
         </>
       )}
-    </Page>
+    </>
   );
 }
 
 export default function EmailSettingsPage() {
-  return (
-    <RequireAuth>
-      <EmailSettings />
-    </RequireAuth>
-  );
+  return <EmailSettings />;
 }
