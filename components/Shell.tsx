@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { BellIcon, LogOutIcon, MenuIcon } from "lucide-react";
+import { BellIcon, LogOutIcon, MailIcon, MenuIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -191,6 +191,9 @@ export function Topbar({ nav, role, logoHref, card, search, right }: { nav: NavI
                 <div className="truncate text-sm text-muted-foreground">{user.email}</div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem className="rounded-lg px-3 py-2 text-[15px]" onSelect={() => router.push("/settings/notifications")}>
+                <MailIcon /> Email notifications
+              </DropdownMenuItem>
               <DropdownMenuItem
                 className="rounded-lg px-3 py-2 text-[15px]"
                 onSelect={async () => {
