@@ -1,5 +1,5 @@
 "use client";
-import type { ApiErrorBody, AuthResponse } from "@/contracts";
+import type { ApiErrorBody, AuthResponse, UserDTO } from "@/contracts";
 import { APP_HEADER } from "@/contracts";
 import { APP_NAME } from "./app-name";
 
@@ -23,6 +23,14 @@ export function setSession(r: AuthResponse | null) {
   accessToken = r?.accessToken ?? null;
   listeners.forEach((l) => l(r));
 }
+/** After a profile change: same session, updated user (name, phone, email) everywhere it's shown. */
+export function updateSessionUser(user: UserDTO) {
+  if (accessToken) setSession({ accessToken, user });
+}
+
+/** /auth routes that need a session (the rest answer 401 for bad credentials, so they must not refresh and retry). */
+const SIGNED_IN_AUTH_ROUTES = new Set(["/auth/password/change", "/auth/me", "/auth/email/change"]);
+
 export function onSession(l: (r: AuthResponse | null) => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -58,7 +66,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const req = { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body };
   let res = await raw(path, req);
   // Access token expired (or not loaded yet): refresh once and retry.
-  if (res.status === 401 && !path.startsWith("/auth/")) {
+  // Sign-in routes answer 401 for bad credentials; only the signed-in /auth routes refresh and retry.
+  if (res.status === 401 && (!path.startsWith("/auth/") || SIGNED_IN_AUTH_ROUTES.has(path))) {
     if (await refreshSession()) res = await raw(path, req);
   }
   if (res.status === 204) return undefined as T;
