@@ -129,7 +129,7 @@ function Verification() {
           })}
           {role === "TENANT" && <References refs={d.references} />}
           <Callout tone="muted">
-            Your files are stored privately and encrypted at rest. Only you and HomeLedger&apos;s verification team can open them, through links that expire after 5 minutes. We never store your full Aadhaar number.
+            Your files are stored privately. Only you and HomeLedger&apos;s verification team can open them, through links that expire after 5 minutes. We never store your full Aadhaar number.
           </Callout>
         </>
       )}

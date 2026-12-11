@@ -230,5 +230,23 @@ export const SHELL_FOOTER =
   "HomeLedger · Scores use payment, care, stability, conduct, affordability, verification and ratings. No age, gender, religion or caste inputs.";
 
 export function ShellFooter() {
-  return <footer className="px-4 pb-10 pt-2 text-[13px] text-muted-foreground sm:px-9">{SHELL_FOOTER}</footer>;
+  return (
+    <footer className="flex flex-col gap-1.5 px-4 pb-10 pt-2 text-[13px] text-muted-foreground sm:px-9">
+      <span>{SHELL_FOOTER}</span>
+      <LegalLinks />
+    </footer>
+  );
+}
+
+/** Footer links to the Terms of use and Privacy notice (public pages in both apps). */
+export function LegalLinks({ className }: { className?: string }) {
+  const a = "hover:text-foreground hover:underline";
+  return (
+    <nav aria-label="Legal" className={cn("flex flex-wrap gap-x-3 gap-y-1", className)}>
+      <Link href="/terms" className={a}>Terms of use</Link>
+      <Link href="/privacy" className={a}>Privacy notice</Link>
+      <Link href="/privacy#hometrust" className={a}>How the HomeTrust score works</Link>
+      <Link href="/privacy#grievance" className={a}>Grievance officer</Link>
+    </nav>
+  );
 }

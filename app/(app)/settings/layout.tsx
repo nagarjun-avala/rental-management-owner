@@ -7,7 +7,7 @@ import { RequireAuth } from "@/lib/auth";
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <Page narrow>
-      <PageTitle title="Settings" sub="Your account, sign-in and the emails we send you." />
+      <PageTitle title="Settings" sub="Your account, sign-in, the emails we send you, and your data." />
       <Suspense fallback={<SettingsNavFallback />}>
         <SettingsNav />
       </Suspense>
