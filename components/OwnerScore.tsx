@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ApplicantScoreDTO, EnquiryDTO, ScoreDTO, ScoreEventDTO } from "@/contracts";
-import { Bar, Callout, Empty, ErrorText, Gauge, Panel, PanelTitle, Pill } from "@/components/common";
+import { Bar, Callout, Empty, ErrorText, Gauge, Panel, PanelTitle, Pill, LoadingRows } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -103,7 +103,7 @@ export function OwnerScoreCard() {
                 </div>
               ))
             ) : (
-              <div className="text-sm text-muted-foreground">{events.isLoading ? "Loading…" : "No events yet. Acknowledging and fixing tickets, reviewing repair bills and refunding deposits all count."}</div>
+              events.isLoading ? <LoadingRows rows={2} /> : <div className="text-sm text-muted-foreground">{"No events yet. Acknowledging and fixing tickets, reviewing repair bills and refunding deposits all count."}</div>
             )}
           </div>
           <div className="border-t pt-3.5 text-sm text-muted-foreground">
@@ -159,7 +159,7 @@ export function ApplicantScore({ e, compact = true }: { e: EnquiryDTO; compact?:
           {min != null && <Pill tone={q.data.score.score >= min ? "good" : "warn"} className="self-start">{q.data.score.score >= min ? "Meets your minimum" : `${min - q.data.score.score} below your minimum`}</Pill>}
         </>
       ) : (
-        <div className="text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "Not available right now."}</div>
+        q.isLoading ? <LoadingRows rows={2} /> : <div className="text-sm text-muted-foreground">{"Not available right now."}</div>
       )}
       {e.offerKind && (
         <Callout className="text-sm"><b>Offers {e.offerKind === "GUARANTOR" ? "a guarantor" : "a higher deposit"}</b>{e.offerNote ? `: ${e.offerNote}` : ""}</Callout>

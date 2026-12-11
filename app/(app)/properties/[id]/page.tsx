@@ -8,7 +8,7 @@ import { formatINR, label, type PropertyDTO } from "@/contracts";
 import { PhotoManager } from "@/components/PhotoManager";
 import { PropertyForm } from "@/components/PropertyForm";
 import { BedDoubleIcon, Building2Icon, ListIcon, MapPinIcon, RulerIcon, SofaIcon } from "lucide-react";
-import { Avatar, BuildingArt, ButtonLink, Panel, PanelTitle, Empty, ErrorText, Loading, Page, PageTitle, Pill, Row, toneFor, type Tone } from "@/components/common";
+import { Avatar, BuildingArt, ButtonLink, Panel, PanelTitle, Empty, ErrorText, Page, PageTitle, Pill, Row, toneFor, type Tone, PageLoading } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useLeases, useMyListings, useProperty } from "@/lib/queries";
@@ -24,7 +24,7 @@ function PropertyPageView({ params }: { params: Promise<{ id: string }> }) {
   const [editing, setEditing] = useState(false);
   const [delErr, setDelErr] = useState<unknown>(null);
 
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error) return <Page><ErrorText error={q.error} /></Page>;
   const p = q.data!;
   const facts: [React.ReactNode, string][] = [

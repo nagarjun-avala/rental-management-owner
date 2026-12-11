@@ -8,7 +8,7 @@ import { formatINR, label, moderationLabel, type ListingDTO, type ListingStatus 
 import { EnquiryList } from "@/components/EnquiryList";
 import { ListingEditor } from "@/components/ListingEditor";
 import { ArrowRightIcon } from "lucide-react";
-import { BuildingArt, ButtonLink, Panel, PanelTitle, ErrorText, Loading, Page, PageTitle, Pill, Row, toneFor } from "@/components/common";
+import { BuildingArt, ButtonLink, Panel, PanelTitle, ErrorText, Loading, Page, PageTitle, Pill, Row, toneFor, PageLoading } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { TENANT_APP_URL } from "@/lib/links";
@@ -37,7 +37,7 @@ function ListingPage({ id }: { id: string }) {
     },
   });
 
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error) return <Page><ErrorText error={q.error} /></Page>;
   const l = q.data!;
   const actions = [...(ACTIONS[l.status] ?? [])];

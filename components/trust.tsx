@@ -15,7 +15,7 @@ import {
   type ReviewDTO,
   type VerificationBadge,
 } from "@/contracts";
-import { ErrorText, Field, Pill, type Tone } from "@/components/common";
+import { ErrorText, Field, Pill, type Tone, LoadingRows } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -382,7 +382,7 @@ export function ReceiptsPanel({ leaseId, title = "Rent receipts" }: { leaseId: s
         <div className="rounded-xl bg-warn-bg px-4 py-3 text-[13px] text-warn-fg">Rent is over ₹1 lakh a year, so HRA rules need the landlord&apos;s PAN on receipts. It will print once the owner verifies their PAN in HomeLedger.</div>
       )}
       {q.isLoading ? (
-        <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
+        <LoadingRows rows={2} />
       ) : d && d.items.length ? (
         <div>
           {d.items.map((r) => (
