@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PhoneIcon, PlusIcon } from "lucide-react";
 import type { VendorDTO } from "@/contracts";
-import { Empty, ErrorText, Field } from "@/components/common";
+import { Empty, ErrorText, Field, LoadingRows } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -55,7 +55,7 @@ export function VendorList() {
   const archive = useMutation({ mutationFn: (v: VendorDTO) => api(`/vendors/${v.id}`, { method: "PATCH", json: { archived: true } }), onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }) });
   return (
     <div className="flex flex-col gap-1.5">
-      {!q.data?.items.length && <Empty>{q.isLoading ? "Loading…" : "Add the plumbers, electricians and others you call, then assign them to tickets."}</Empty>}
+      {!q.data?.items.length && (q.isLoading ? <LoadingRows /> : <Empty>Add the plumbers, electricians and others you call, then assign them to tickets.</Empty>)}
       {q.data?.items.map((v) => (
         <div key={v.id} className="flex items-center justify-between gap-3 border-t py-3 first:border-t-0">
           <div className="min-w-0">

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { LeaseDTO } from "@/contracts";
 import { LeaseForm } from "@/components/LeaseForm";
-import { Panel, ErrorText, Loading, Page, PageTitle } from "@/components/common";
+import { Panel, ErrorText, Page, PageTitle, PageLoading } from "@/components/common";
 import { api } from "@/lib/api";
 import { useListing } from "@/lib/queries";
 
@@ -17,7 +17,7 @@ function NewLease() {
   const router = useRouter();
   const qc = useQueryClient();
   if (!listingId) return <ErrorText error={new Error("Open a rent listing to create a lease")} />;
-  if (listing.isLoading) return <Loading />;
+  if (listing.isLoading) return <PageLoading />;
   if (listing.error) return <ErrorText error={listing.error} />;
   const l = listing.data!;
   const today = new Date().toISOString().slice(0, 10);

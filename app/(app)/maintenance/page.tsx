@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatINR, type ExpenseDTO, type MaintenanceSummaryDTO, type TicketDTO } from "@/contracts";
-import { Empty, ErrorText, Loading, Page, PageTitle, Panel, PanelTitle, Pill } from "@/components/common";
+import { Empty, ErrorText, Page, PageTitle, Panel, PanelTitle, Pill, PageLoading } from "@/components/common";
 import { FormSelect } from "@/components/form-select";
 import { BillReview } from "@/components/BillReview";
 import { VendorList } from "@/components/Vendors";
@@ -67,7 +67,7 @@ function MaintenanceView() {
   const summary = useQuery({ queryKey: ["tickets", "summary"], queryFn: () => api<MaintenanceSummaryDTO>("/tickets/summary") });
   const [property, setProperty] = useState("");
   const [now] = useState(() => Date.now());
-  if (tickets.isLoading) return <Loading />;
+  if (tickets.isLoading) return <PageLoading />;
   const all = (tickets.data?.items ?? []).filter((t) => !property || t.property.id === property);
   const bills = (expenses.data?.items ?? []).filter((e) => !property || e.property.id === property);
   const pending = bills.filter((e) => e.status === "PENDING");

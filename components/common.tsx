@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, PageSkeleton, RowsSkeleton } from "@/components/loading";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 
@@ -159,13 +160,23 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-xl border border-dashed px-6 py-8 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
-export const Loading = () => (
-  <div role="status" aria-label="Loading" className="flex flex-col gap-3 py-6">
-    <Skeleton className="h-8 w-1/3" />
-    <Skeleton className="h-28 w-full" />
-    <Skeleton className="h-28 w-full" />
+/** Placeholder while a list or section loads: a heading line and list cards (shimmer, see globals.css). */
+export const Loading = ({ items = 3 }: { items?: number }) => (
+  <div role="status" aria-label="Loading" className="flex flex-col gap-4 py-2">
+    <Skeleton className="h-7 w-1/3 max-w-72" />
+    <ListSkeleton items={items} />
   </div>
 );
+
+/** A whole screen loading: page header, stat cards and a list, with the page's padding. */
+export const PageLoading = () => (
+  <Page>
+    <PageSkeleton />
+  </Page>
+);
+
+/** A few list rows inside a panel while its data loads. */
+export const LoadingRows = ({ rows = 3 }: { rows?: number }) => <RowsSkeleton rows={rows} cols={1} avatar={false} />;
 
 // ---------- Data viz ----------
 /** Labelled score bar on a shadcn Progress. */

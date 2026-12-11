@@ -32,6 +32,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtWhen, IMAGE_TYPES, putFile, relTime, useInspection } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
+import { LinesSkeleton } from "@/components/loading";
 
 // ---------- Pills ----------
 const TICKET_TONE: Record<TicketStatus, Tone> = { OPEN: "warn", ACKNOWLEDGED: "info", SCHEDULED: "info", FIXED: "good", CONFIRMED: "muted", REOPENED: "bad", CANCELLED: "muted" };
@@ -316,7 +317,7 @@ export function InspectionPanel({ leaseId, kind, editable }: { leaseId: string; 
   const save = useMutation({ mutationFn: (items: InspectionItem[]) => api<InspectionDTO>(path, { method: "PUT", json: { items } }), onSuccess: (i) => { set(i); setDraft(null); } });
   const sign = useMutation({ mutationFn: () => api<InspectionDTO>(`${path}/sign`, { method: "POST" }), onSuccess: set });
 
-  if (q.isLoading || !q.data) return <div className="text-sm text-muted-foreground">Loading…</div>;
+  if (q.isLoading || !q.data) return <LinesSkeleton lines={3} />;
   const i = q.data;
   const both = !!(i.ownerSignedAt && i.tenantSignedAt);
   const isOwner = user?.role === "OWNER";
