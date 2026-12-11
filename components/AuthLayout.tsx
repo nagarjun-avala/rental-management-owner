@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/app-name";
 import { ThemeToggle } from "./theme";
+import { LegalLinks } from "./Shell";
 import { Gauge, Logo } from "@/components/common";
 
 /** Midnight split layout for the signed-out screens (sign in, sign up, forgot and reset password): navy art panel + form column. */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const isOwner = APP_NAME === "owner";
   const art = isOwner
-    ? { head: "Run your rentals like a finance team.", copy: "Razorpay payouts straight to your bank, tenant scoring and a ledger that always balances." }
+    ? { head: "Run your rentals like a finance team.", copy: "Rent paid by UPI straight to your bank, tenant scoring and a ledger that always balances." }
     : { head: "Your rent history, finally working for you.", copy: "UPI rent payments, repair credits and a live HomeTrust score in one dashboard." };
 
   return (
@@ -40,6 +41,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           {children}
+          <LegalLinks className="mt-10 justify-center text-[12.5px] text-muted-foreground" />
         </div>
       </div>
     </div>
