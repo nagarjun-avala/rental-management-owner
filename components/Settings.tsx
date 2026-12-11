@@ -7,6 +7,8 @@ import { BellIcon, CheckCircle2Icon, MailIcon, ShieldCheckIcon, UserIcon } from 
 import { EMAIL_CHANGE_TTL_MINUTES, PASSWORD_MIN_LENGTH, type EmailChangeStatusDTO, type UserDTO } from "@/contracts";
 import { ApiError, api, updateSessionUser } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { APP_NAME } from "@/lib/app-name";
+import { OWNER_APP_URL, TENANT_APP_URL } from "@/lib/links";
 import { Callout, ErrorText, Field, Panel, PanelTitle } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +66,7 @@ export function ProfileSection() {
     <>
       <ProfileForm user={user} />
       <EmailPanel email={user.email} />
+      <OtherAccountPanel email={user.email} />
     </>
   );
 }
@@ -120,6 +123,35 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour
  * Sign-in email. A new address gets a confirmation link; the email only changes when that link is opened.
  * The current address is told once it has changed.
  */
+/**
+ * One person can have a tenant account and an owner account with the same email (email is unique per role).
+ * They are separate accounts, each signed in from its own app, so this only links to the other app.
+ */
+function OtherAccountPanel({ email }: { email: string }) {
+  const isOwner = APP_NAME === "owner";
+  const base = isOwner ? TENANT_APP_URL : OWNER_APP_URL;
+  const q = `?email=${encodeURIComponent(email)}`;
+  return (
+    <Panel>
+      <PanelTitle sub={isOwner ? "Renting a home yourself, in any city? Use the same email for a tenant account." : "Own a home you rent out, anywhere? Use the same email for an owner account."}>
+        {isOwner ? "Your tenant account" : "Your owner account"}
+      </PanelTitle>
+      <p className="text-sm text-muted-foreground">
+        It&apos;s a separate account with its own password, ID check and HomeTrust score, signed in from the {isOwner ? "tenant" : "owner"} app.
+        {" "}{isOwner ? "Your tenant account can't enquire on or lease your own listings." : "Your owner account can't lease your own listings to you."}
+      </p>
+      <div className="mt-3.5 flex flex-wrap gap-2.5">
+        <Button asChild variant="outline" size="sm">
+          <a href={`${base}/register${q}`}>{isOwner ? "Create a tenant account" : "Create an owner account"}</a>
+        </Button>
+        <Button asChild variant="ghost" size="sm">
+          <a href={`${base}/login${q}`}>I already have one, sign in</a>
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
 function EmailPanel({ email }: { email: string }) {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ["email-change"], queryFn: () => api<EmailChangeStatusDTO>("/auth/email/change") });

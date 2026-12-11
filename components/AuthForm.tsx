@@ -24,6 +24,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const isOwner = APP_NAME === "owner";
   const other = isOwner ? `${TENANT_APP_URL}/${mode}` : `${OWNER_APP_URL}/${mode}`;
+  // Settings → Profile in the other app links here with ?email= (same email, separate account per role).
+  const prefillEmail = params.get("email") ?? undefined;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -73,7 +75,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         )}
         <div className={cn(mode === "register" && "grid gap-3.5 sm:grid-cols-2")}>
           <Field label="Email" error={fe.email?.[0]}>
-            <Input name="email" type="email" required autoComplete="email" className={input} />
+            <Input name="email" type="email" required autoComplete="email" defaultValue={prefillEmail} className={input} />
           </Field>
           {mode === "register" && (
             <Field label="Mobile number" error={fe.phone?.[0]} hint="Optional">
@@ -120,6 +122,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <p className="mt-2 text-center text-[13px] text-muted-foreground">
         {isOwner ? "Renting a home?" : "Own a home you rent out?"} <a href={other} className="font-semibold text-primary">{isOwner ? "Go to the tenant app" : "Go to the owner app"}</a>
       </p>
+      {mode === "register" && (
+        <p className="mt-2 text-center text-[12.5px] text-muted-foreground">
+          Already {isOwner ? "a tenant" : "an owner"} on HomeLedger? Use the same email here. Your {isOwner ? "owner" : "tenant"} account is separate, with its own password.
+        </p>
+      )}
     </AuthLayout>
   );
 }
