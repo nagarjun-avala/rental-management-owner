@@ -29,7 +29,7 @@ export function updateSessionUser(user: UserDTO) {
 }
 
 /** /auth routes that need a session (the rest answer 401 for bad credentials, so they must not refresh and retry). */
-const SIGNED_IN_AUTH_ROUTES = new Set(["/auth/password/change", "/auth/me", "/auth/email/change"]);
+const SIGNED_IN_AUTH_ROUTES = new Set(["/auth/password/change", "/auth/me", "/auth/email/change", "/auth/consents"]);
 
 export function onSession(l: (r: AuthResponse | null) => void) {
   listeners.add(l);
