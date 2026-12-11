@@ -88,7 +88,7 @@ export function PrivacyNotice() {
         {L.company} (&quot;HomeLedger&quot;, &quot;we&quot;) uses the details you give us, and the records you create on HomeLedger, to run your tenant or owner account: listings and enquiries, leases, rent invoices and payment records, maintenance and repairs, your HomeTrust score, reviews and optional verification. <b>We do not sell your data and we do not show it to lenders or advertisers.</b>
       </p>
       <p>
-        You can withdraw consent, ask for a copy of your data, correct or erase it, or complain at any time by writing to our Grievance Officer at {L.grievanceEmail}. This notice is what you consent to when you create an account.
+        You can withdraw consent, download a copy of your data, correct it, or close your account and erase it at any time from Settings → Privacy, or by writing to our Grievance Officer at {L.grievanceEmail}. This notice is what you consent to when you create an account.
       </p>
 
       <h2 id="who">1. Who we are</h2>
@@ -150,7 +150,7 @@ export function PrivacyNotice() {
 
       <h2 id="retention">7. How long we keep it</h2>
       <p>
-        We keep your data while your account is open. After you close your account we keep rent, payment and ledger records for {L.accountRetention}, because tax and accounting laws may require it, and verification files for {L.kycRetention}, then erase them. Reviews you gave stay attached to the lease, shown with your name removed. Security logs and the record of your consents are kept for at least one year.
+        We keep your data while your account is open. When you close your account we erase your name, contact details, password, UPI ID, verification documents and numbers, references, saved searches, notifications and enquiry messages straight away, and take down live listings. We keep leases, rent invoices, payments and their proofs, deposit settlements, repair and dispute records and the rent ledger, under &quot;Deleted user&quot;, for {L.accountRetention}, because the other party relies on them and tax and accounting laws may require it. HomeTrust score events can&apos;t be edited and stay with the closed account. Reviews you gave stay attached to the lease, shown with your name removed. Security logs and the record of your consents and their withdrawal are kept for at least one year.
       </p>
 
       <h2 id="security">8. Security</h2>
@@ -164,12 +164,12 @@ export function PrivacyNotice() {
 
       <h2 id="rights">9. Your rights</h2>
       <p>
-        You can: ask what data we hold and who we shared it with; correct, complete or update it (most of it from Settings); ask us to erase it (subject to section 7); withdraw consent; nominate someone to act for you if you die or become unable to; and complain to us and then to the Data Protection Board of India. We reply within 30 days. You must give true information and upload only documents and references you have the right to share.
+        You can: download a copy of the data we hold (Settings → Privacy → Download my data) and ask who we shared it with; correct, complete or update it (most of it from Settings); erase it by closing your account (subject to section 7); withdraw consent; nominate someone to act for you if you die or become unable to; and complain to us and then to the Data Protection Board of India. We reply within 30 days. You must give true information and upload only documents and references you have the right to share.
       </p>
 
       <h2 id="withdraw">10. Withdrawing consent</h2>
       <p>
-        You can withdraw consent at any time by writing to {L.grievanceEmail}. If you withdraw, we stop processing your data for these purposes and close your account, except what we must keep by law (section 7). Things done before you withdrew stay valid. An open lease, unpaid invoice or open dispute may need to be settled first; we will tell you what is outstanding.
+        Withdrawing is as easy as giving consent: Settings → Privacy → Withdraw consent and close account, or write to {L.grievanceEmail}. If you withdraw, we stop processing your data for these purposes and close your account, keeping only what section 7 lists. Things done before you withdrew stay valid. An open lease, unpaid invoice, payment waiting for confirmation, open dispute or unsettled deposit has to be finished first; the app lists anything outstanding.
       </p>
 
       <h2 id="cookies">11. Cookies</h2>

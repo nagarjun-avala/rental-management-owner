@@ -19,6 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const params = useSearchParams();
   const next = params.get("next") || "/dashboard";
   const justReset = mode === "login" && params.get("reset") === "1";
+  const justClosed = mode === "login" && params.get("closed") === "1";
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [fe, setFe] = useState<Record<string, string[]>>({});
@@ -72,6 +73,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </p>
         </div>
         {justReset && <Callout>Your password was changed. Sign in with your new password.</Callout>}
+        {justClosed && <Callout>Your account was closed and your personal data erased. You can create a new account at any time.</Callout>}
         {mode === "register" && (
           <Field label="Full name, as on your ID" error={fe.name?.[0]}>
             <Input name="name" required minLength={2} autoComplete="name" className={input} />

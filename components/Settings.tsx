@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellIcon, CheckCircle2Icon, MailIcon, ShieldCheckIcon, UserIcon } from "lucide-react";
+import { BellIcon, CheckCircle2Icon, LockIcon, MailIcon, ShieldCheckIcon, UserIcon } from "lucide-react";
 import { EMAIL_CHANGE_TTL_MINUTES, PASSWORD_MIN_LENGTH, type EmailChangeStatusDTO, type UserDTO } from "@/contracts";
 import { ApiError, api, updateSessionUser } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +19,7 @@ export const SETTINGS_SECTIONS = [
   { href: "/settings/profile", label: "Profile", icon: <UserIcon /> },
   { href: "/settings/security", label: "Security", icon: <ShieldCheckIcon /> },
   { href: "/settings/notifications", label: "Notifications", icon: <BellIcon /> },
+  { href: "/settings/privacy", label: "Privacy", icon: <LockIcon /> },
 ] as const;
 
 export function SettingsNav() {
@@ -47,7 +48,7 @@ export function SettingsNav() {
 }
 
 export function SettingsNavFallback() {
-  return <div className="h-11 rounded-xl bg-muted sm:w-[380px]" />;
+  return <div className="h-11 rounded-xl bg-muted sm:w-[480px]" />;
 }
 
 function Saved({ children }: { children: ReactNode }) {
