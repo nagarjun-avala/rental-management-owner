@@ -42,6 +42,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           phone: f.phone ? f.phone.replace(/[\s-]/g, "") : undefined,
           password: f.password,
           role: isOwner ? "OWNER" : "TENANT",
+          // Three separate consents, each its own unticked box (DPDP-style: specific, not bundled). The server logs each.
+          acceptTerms: f.acceptTerms === "on",
+          acceptPrivacy: f.acceptPrivacy === "on",
+          acceptHomeTrust: f.acceptHomeTrust === "on",
         });
       router.replace(next.startsWith("/") ? next : "/dashboard");
     } catch (e) {
@@ -63,7 +67,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </h1>
           <p className="mt-2 text-muted-foreground">
             {mode === "register"
-              ? isOwner ? "Collect rent online, track repairs and find tenants you can trust." : "Start building a HomeTrust score that travels with you."
+              ? isOwner ? "Track rent, run repairs and find tenants you can trust." : "Start building a HomeTrust score that travels with you."
               : isOwner ? "Sign in to your owner workspace." : "Sign in to pay rent, raise tickets and see your score."}
           </p>
         </div>
@@ -98,12 +102,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             Forgot password?
           </Link>
         )}
-        {mode === "register" && (
-          <Label className="items-start gap-2.5 text-sm font-normal leading-normal text-muted-foreground">
-            <Checkbox name="terms" required className="mt-0.5 size-[18px]" />
-            I agree to the terms and to my rent and repair history being used to calculate my HomeTrust score.
-          </Label>
-        )}
+        {mode === "register" && <SignupConsents errors={fe} />}
         <ErrorText error={err} />
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}
@@ -128,5 +127,49 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </p>
       )}
     </AuthLayout>
+  );
+}
+
+/** Sign-up consents: three separate boxes, none pre-ticked, each linking to the text it accepts. */
+function SignupConsents({ errors }: { errors: Record<string, string[]> }) {
+  const link = "font-semibold text-primary underline-offset-2 hover:underline";
+  const items = [
+    {
+      name: "acceptTerms",
+      label: <>I accept the <Link href="/terms" target="_blank" className={link}>Terms of use</Link>.</>,
+    },
+    {
+      name: "acceptPrivacy",
+      label: (
+        <>
+          I have read the <Link href="/privacy" target="_blank" className={link}>Privacy notice</Link> and consent to HomeLedger using my personal data for the purposes it lists.
+        </>
+      ),
+    },
+    {
+      name: "acceptHomeTrust",
+      label: (
+        <>
+          I agree to HomeLedger calculating my <Link href="/privacy#hometrust" target="_blank" className={link}>HomeTrust score</Link> from my activity on HomeLedger (rent, repairs, disputes, verification and ratings).
+        </>
+      ),
+    },
+  ];
+  return (
+    <fieldset className="flex flex-col gap-2.5">
+      <legend className="mb-1 text-sm font-semibold">Your consent</legend>
+      {items.map((i) => (
+        <div key={i.name}>
+          <Label className="items-start gap-2.5 text-sm font-normal leading-normal text-muted-foreground">
+            <Checkbox name={i.name} required aria-invalid={!!errors[i.name]} className="mt-0.5 size-[18px]" />
+            <span>{i.label}</span>
+          </Label>
+          {errors[i.name]?.[0] && <p className="ml-7 mt-1 text-[13px] text-destructive">{errors[i.name]![0]}</p>}
+        </div>
+      ))}
+      <p className="text-[12.5px] text-muted-foreground">
+        You can withdraw consent or ask for a copy of your data at any time. We record which version of each text you accepted, and when.
+      </p>
+    </fieldset>
   );
 }

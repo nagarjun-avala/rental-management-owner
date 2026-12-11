@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { ShellFooter, ShellGrid, SidebarFallback, TopbarFallback } from "@/components/Shell";
 import { OwnerSidebar, OwnerTopbar } from "@/components/OwnerShell";
+import { ConsentGate } from "@/components/ConsentGate";
 
 // cacheComponents is on: the shell reads the URL (usePathname), and pages like /leases/[id] read
 // params at request time, so they sit inside <Suspense>. The fallback is the prerendered static shell.
@@ -26,6 +27,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <main className="flex-1">{children}</main>
           <ShellFooter />
         </div>
+        <ConsentGate />
       </ShellGrid>
     </Suspense>
   );
