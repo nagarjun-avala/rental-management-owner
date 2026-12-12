@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { ThemeToggle } from "./theme";
 import { Avatar, Logo } from "@/components/common";
 import { cn } from "@/lib/utils";
+import { LinesSkeleton } from "@/components/loading";
 
 /*
  * The Midnight app shell: a navy sidebar (logo, workspace label, nav, score card, sign out)
@@ -133,7 +134,7 @@ function NotificationBell() {
         <DropdownMenuLabel className="px-3 py-2 font-semibold">Notifications</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <div className="max-h-[420px] overflow-y-auto">
-          {!q.data?.items.length && <div className="px-3 py-6 text-center text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "You're all caught up."}</div>}
+          {!q.data?.items.length && (q.isLoading ? <div className="px-3 py-3"><LinesSkeleton lines={3} /></div> : <div className="px-3 py-6 text-center text-sm text-muted-foreground">You&apos;re all caught up.</div>)}
           {q.data?.items.map((n) => (
             <DropdownMenuItem key={n.id} className="flex flex-col items-start gap-0.5 rounded-lg px-3 py-2.5" onSelect={() => n.link && router.push(n.link)}>
               <span className="flex w-full items-start gap-2">

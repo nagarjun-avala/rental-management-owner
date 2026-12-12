@@ -9,6 +9,7 @@ import { AuthLayout } from "./AuthLayout";
 import { Callout, ErrorText, Field } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormSkeleton } from "@/components/loading";
 
 const input = "h-[46px] bg-card";
 
@@ -128,7 +129,7 @@ export function ResetPasswordForm() {
     }
   }
 
-  if (token === undefined) return <AuthLayout><p className="text-center text-muted-foreground">Loading…</p></AuthLayout>;
+  if (token === undefined) return <AuthLayout><FormSkeleton fields={2} /></AuthLayout>;
 
   if (token === null) {
     return (

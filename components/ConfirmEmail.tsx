@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { AuthLayout } from "./AuthLayout";
 import { ErrorText } from "@/components/common";
 import { Button } from "@/components/ui/button";
+import { FormSkeleton } from "@/components/loading";
 
 function Heading({ title, sub }: { title: string; sub: string }) {
   return (
@@ -56,7 +57,7 @@ export function ConfirmEmailChange() {
     }
   }
 
-  if (token === undefined) return <AuthLayout><p className="text-center text-muted-foreground">Loading…</p></AuthLayout>;
+  if (token === undefined) return <AuthLayout><FormSkeleton fields={2} /></AuthLayout>;
 
   const next = user ? (
     <Button asChild className="w-full"><Link href="/settings/profile">Back to Settings</Link></Button>

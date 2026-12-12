@@ -5,7 +5,7 @@ import { use, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon } from "lucide-react";
 import { maintenanceLabel, type TicketDTO } from "@/contracts";
-import { ErrorText, Field, Loading, Page, PageTitle, Panel, PanelTitle, Row } from "@/components/common";
+import { ErrorText, Field, Page, PageTitle, Panel, PanelTitle, Row, PageLoading } from "@/components/common";
 import { FormSelect } from "@/components/form-select";
 import { CommentBox, EscalateButton, SlaLine, TicketPhotos, TicketStatusPill, TicketSteps, TicketThread, UrgencyPill, isOpenTicket } from "@/components/maintenance";
 import { VendorDialog } from "@/components/Vendors";
@@ -59,7 +59,7 @@ function TicketView({ id }: { id: string }) {
     qc.invalidateQueries({ queryKey: ["tickets"] });
   };
   const act = useMutation({ mutationFn: ({ action, body }: { action: string; body?: unknown }) => api<TicketDTO>(`/tickets/${id}/${action}`, { method: "POST", json: body ?? {} }), onSuccess: set });
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error || !q.data) return <Page><ErrorText error={q.error} /></Page>;
   const t = q.data;
   const open = isOpenTicket(t);

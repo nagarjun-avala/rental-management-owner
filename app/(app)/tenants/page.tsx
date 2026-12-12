@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatINR, label, type EnquiryDTO, type LeaseDTO } from "@/contracts";
 import { EnquiryList } from "@/components/EnquiryList";
-import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Loading, Page, PageTitle, Pill, toneFor } from "@/components/common";
+import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, toneFor, PageLoading, LoadingRows } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApplicantScore, TenantScoreBlock } from "@/components/OwnerScore";
@@ -57,12 +57,12 @@ function TenantDetail({ l }: { l: LeaseDTO }) {
             ))}
           </div>
         ) : (
-          <div className="text-sm text-muted-foreground">{invoices.isLoading ? "Loading…" : l.status === "PENDING_TENANT" ? "Invoices start once the tenant accepts the lease." : "No rent invoices yet. The first goes out a week before it's due."}</div>
+          invoices.isLoading ? <LoadingRows rows={2} /> : <div className="text-sm text-muted-foreground">{l.status === "PENDING_TENANT" ? "Invoices start once the tenant accepts the lease." : "No rent invoices yet. The first goes out a week before it's due."}</div>
         )}
       </div>
       <div>
         <div className="mb-2.5 font-semibold">HomeTrust score</div>
-        {active ? (score.data ? <TenantScoreBlock data={score.data} /> : <div className="text-sm text-muted-foreground">{score.isLoading ? "Loading…" : "Not available right now."}</div>) : <div className="text-sm text-muted-foreground">You&apos;ll see your tenant&apos;s score once they accept the lease.</div>}
+        {active ? (score.data ? <TenantScoreBlock data={score.data} /> : score.isLoading ? <LoadingRows rows={2} /> : <div className="text-sm text-muted-foreground">Not available right now.</div>) : <div className="text-sm text-muted-foreground">You&apos;ll see your tenant&apos;s score once they accept the lease.</div>}
       </div>
       <div>
         <div className="mb-2.5 font-semibold">Ratings from past owners</div>
@@ -115,7 +115,7 @@ function TenantsView() {
   const sel = people.find((p) => p.key === selected) ?? people[0];
   const past = (leases.data?.items ?? []).filter((l) => !["ACTIVE", "NOTICE", "PENDING_TENANT"].includes(l.status));
 
-  if (leases.isLoading || enquiries.isLoading) return <Loading />;
+  if (leases.isLoading || enquiries.isLoading) return <PageLoading />;
   return (
     <Page>
       <PageTitle eyebrow="Tenants" title="Tenants" sub={`${current.filter((l) => l.status !== "PENDING_TENANT").length} current ${current.length === 1 ? "tenant" : "tenants"} · ${applicants.length} open ${applicants.length === 1 ? "applicant" : "applicants"}`} />

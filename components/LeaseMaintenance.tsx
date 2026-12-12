@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { pct, toPaise, useCredit, useDeposit } from "@/lib/maintenance";
+import { LinesSkeleton } from "@/components/loading";
 
 function ResponsePromise({ lease }: { lease: LeaseDTO }) {
   const qc = useQueryClient();
@@ -46,7 +47,7 @@ function CreditPanel({ lease }: { lease: LeaseDTO }) {
   return (
     <Panel className="gap-1">
       <PanelTitle sub="Repairs the tenant paid for and you approved come off their rent">Repair credit and response promise</PanelTitle>
-      {!c ? <div className="text-sm text-muted-foreground">Loading…</div> : (
+      {!c ? <LinesSkeleton lines={3} /> : (
         <>
           <Row k="Credit still owed to tenant" v={<b>{formatINR(c.remainingPaise)}</b>} />
           <Row k="Next rent reduced by" v={formatINR(c.nextInvoiceCreditPaise)} />

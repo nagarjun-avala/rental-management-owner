@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatINR } from "@/contracts";
 import { ApplicantScore, OwnerScoreCard } from "@/components/OwnerScore";
-import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, type Tone } from "@/components/common";
+import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, Stat, type Tone, LoadingRows } from "@/components/common";
+import { StatValueSkeleton } from "@/components/loading";
 import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIcon, WrenchIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { MaintenanceSummaryDTO } from "@/contracts";
@@ -91,28 +92,28 @@ function PortfolioView() {
       <RatingPrompts />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-5">
-        <Stat tone="hl" icon={<IndianRupeeIcon />} label="Monthly rent roll" value={formatINR(rentRoll)} sub={`From ${occupied.length} active ${occupied.length === 1 ? "lease" : "leases"}`} />
+        <Stat tone="hl" icon={<IndianRupeeIcon />} label="Monthly rent roll" value={isLoading ? <StatValueSkeleton /> : formatINR(rentRoll)} sub={isLoading ? " " : `From ${occupied.length} active ${occupied.length === 1 ? "lease" : "leases"}`} />
         <Stat
           icon={<WalletIcon />}
           label={`Collected in ${new Date().toLocaleDateString("en-IN", { month: "long" })}`}
-          value={summary.data ? formatINR(summary.data.collectedPaise) : "–"}
+          value={summary.data ? formatINR(summary.data.collectedPaise) : summary.isLoading ? <StatValueSkeleton /> : "–"}
           sub={summary.data ? `of ${formatINR(summary.data.billedPaise)} billed${summary.data.pendingConfirmationCount ? ` · ${summary.data.pendingConfirmationCount} to confirm` : ""}` : " "}
         />
         <Stat
           tone={summary.data?.overdueCount ? "bad" : undefined}
           icon={<BellIcon />}
           label="Overdue"
-          value={summary.data ? formatINR(summary.data.overduePaise) : "–"}
+          value={summary.data ? formatINR(summary.data.overduePaise) : summary.isLoading ? <StatValueSkeleton /> : "–"}
           sub={summary.data ? (summary.data.overdueCount ? `${summary.data.overdueCount} ${summary.data.overdueCount === 1 ? "invoice" : "invoices"}` : "Nothing overdue") : " "}
         />
-        <Stat icon={<UsersIcon />} label="New enquiries" value={enquiries.data ? fresh.length : "–"} sub={`Occupancy ${occupied.length} of ${rows.length}`} />
+        <Stat icon={<UsersIcon />} label="New enquiries" value={enquiries.data ? fresh.length : enquiries.isLoading ? <StatValueSkeleton /> : "–"} sub={isLoading ? " " : `Occupancy ${occupied.length} of ${rows.length}`} />
         <Link href="/maintenance" className="rounded-2xl focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
           <Stat
             className="h-full"
             tone={maint.data?.breached ? "bad" : undefined}
             icon={<WrenchIcon />}
             label="Open tickets"
-            value={maint.data ? maint.data.openTickets : "–"}
+            value={maint.data ? maint.data.openTickets : maint.isLoading ? <StatValueSkeleton /> : "–"}
             sub={maint.data ? [maint.data.breached ? `${maint.data.breached} past response time` : maint.data.urgentOpen ? `${maint.data.urgentOpen} urgent` : "All on time", maint.data.expensesAwaitingReview ? `${maint.data.expensesAwaitingReview} bill${maint.data.expensesAwaitingReview > 1 ? "s" : ""} to review` : ""].filter(Boolean).join(" · ") : " "}
           />
         </Link>
@@ -150,7 +151,7 @@ function PortfolioView() {
                 </TableBody>
               </Table>
           ) : (
-            <Empty>{isLoading ? "Loading…" : <>No properties yet. <Link href="/properties/new" className="font-semibold text-accent-foreground">Add your first property</Link>.</>}</Empty>
+            isLoading ? <LoadingRows /> : <Empty>{<>No properties yet. <Link href="/properties/new" className="font-semibold text-accent-foreground">Add your first property</Link>.</>}</Empty>
           )}
         </Panel>
 
@@ -175,7 +176,7 @@ function PortfolioView() {
               </Callout>
             </>
           ) : (
-            <Empty>{summary.isLoading ? "Loading…" : `Collection shows here once invoices go out. Your rent roll is ${formatINR(rentRoll)} a month.`}</Empty>
+            summary.isLoading ? <LoadingRows /> : <Empty>{`Collection shows here once invoices go out. Your rent roll is ${formatINR(rentRoll)} a month.`}</Empty>
           )}
         </Panel>
       </div>
@@ -197,7 +198,7 @@ function PortfolioView() {
               </div>
             ))
           ) : (
-            <Empty>{enquiries.isLoading ? "Loading…" : "You're all caught up."}</Empty>
+            enquiries.isLoading ? <LoadingRows /> : <Empty>You&apos;re all caught up.</Empty>
           )}
         </Panel>
 

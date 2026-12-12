@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { UserDTO } from "@/contracts";
+import { PageLoader } from "@/components/loading";
 import { onSession, refreshSession } from "./api";
 
 interface AuthState {
@@ -44,6 +45,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready && !user) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [ready, user, router, path]);
-  if (!ready || !user) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
+  if (!ready || !user) return <PageLoader />;
   return <>{children}</>;
 }

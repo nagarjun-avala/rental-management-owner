@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ListingDTO } from "@/contracts";
 import { ListingEditor } from "@/components/ListingEditor";
-import { ButtonLink, Panel, Empty, Loading, Page, PageTitle } from "@/components/common";
+import { ButtonLink, Panel, Empty, Loading, Page, PageTitle, PageLoading } from "@/components/common";
 import { api } from "@/lib/api";
 import { useProperties, useProperty } from "@/lib/queries";
 
@@ -40,7 +40,7 @@ function NewListing() {
   const router = useRouter();
   const qc = useQueryClient();
   if (!propertyId) return <PickProperty />;
-  if (property.isLoading || !property.data) return <Loading />;
+  if (property.isLoading || !property.data) return <PageLoading />;
   const p = property.data;
   return (
     <Page>

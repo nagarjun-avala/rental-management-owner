@@ -3,14 +3,14 @@ import Link from "next/link";
 import { use } from "react";
 import { ArrowLeftIcon } from "lucide-react";
 import { formatINR, maintenanceLabel } from "@/contracts";
-import { ErrorText, Loading, Page, PageTitle, Panel, PanelTitle, Row } from "@/components/common";
+import { ErrorText, Page, PageTitle, Panel, PanelTitle, Row, PageLoading } from "@/components/common";
 import { DisputeStatusPill, DisputeThread } from "@/components/maintenance";
 import { RequireAuth } from "@/lib/auth";
 import { fmtWhen, useDispute } from "@/lib/maintenance";
 
 function DisputeView({ id }: { id: string }) {
   const q = useDispute(id);
-  if (q.isLoading) return <Loading />;
+  if (q.isLoading) return <PageLoading />;
   if (q.error || !q.data) return <Page><ErrorText error={q.error} /></Page>;
   const d = q.data;
   return (
