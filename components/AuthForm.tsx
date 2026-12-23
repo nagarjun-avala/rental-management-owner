@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError, login, register } from "@/lib/api";
 import { APP_NAME } from "@/lib/app-name";
 import { OWNER_APP_URL, TENANT_APP_URL } from "@/lib/links";
+import { safeNext } from "@/lib/safe-next";
 import { AuthLayout } from "./AuthLayout";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") || "/dashboard";
+  const next = safeNext(params.get("next"), "/dashboard");
   const justReset = mode === "login" && params.get("reset") === "1";
   const justClosed = mode === "login" && params.get("closed") === "1";
   const [err, setErr] = useState<unknown>(null);
@@ -48,7 +49,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           acceptPrivacy: f.acceptPrivacy === "on",
           acceptHomeTrust: f.acceptHomeTrust === "on",
         });
-      router.replace(next.startsWith("/") ? next : "/dashboard");
+      router.replace(next);
     } catch (e) {
       setErr(e);
       if (e instanceof ApiError) setFe(e.fieldErrors);
