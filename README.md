@@ -33,6 +33,17 @@ Sign in with `owner@homeledger.dev` / `password123`. This app accepts only owner
 
 `NEXT_PUBLIC_*` values are baked in at build time.
 
+## Docker
+
+`Dockerfile` builds a small production image from Next.js standalone output (`NEXT_OUTPUT=standalone` is set only inside the Docker build, so Vercel and `npm start` are unchanged).
+
+```bash
+docker build -t homeledger-owner --build-arg SERVER_API_URL=http://server:4000 .
+docker run -p 3001:3001 homeledger-owner
+```
+
+`next build` bakes in the `/api` proxy target and the `NEXT_PUBLIC_*` URLs, so pass them as build args: `SERVER_API_URL`, `NEXT_PUBLIC_TENANT_APP_URL`, `NEXT_PUBLIC_OWNER_APP_URL`, and optionally `GIT_COMMIT` for the version info. Rebuild the image when they change.
+
 ## Screens
 
 | Route | Screen | Data |
