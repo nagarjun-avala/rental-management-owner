@@ -15,7 +15,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Docker builds set NEXT_OUTPUT=standalone (see Dockerfile); Vercel and `next start` keep the default output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API}/:path*` }];
   },
