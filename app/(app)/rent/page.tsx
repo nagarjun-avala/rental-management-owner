@@ -10,6 +10,7 @@ import { useInvoices, useLeases, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isUpcoming } from "@/lib/leases";
+import { AddBillDialog, takesBills, UtilityBillsPanel } from "@/components/utility-bills";
 
 const TABS: [InvoiceFilter, string][] = [["ALL", "All"], ["OPEN", "Unpaid"], ["OVERDUE", "Overdue"], ["PAID", "Paid"], ["VOID", "Void"]];
 const bps = (n: number) => `${(n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`;
@@ -122,15 +123,16 @@ function RentView() {
                       <TableCell className="tabular whitespace-nowrap text-right">
                         {formatINR(r.totalPaise)}
                         <div className="text-xs text-muted-foreground">
-                          {r.status === "VOID" ? r.voidReason : good.length ? good.map(paymentNote).join("; ") : r.lateFeePaise ? `incl. ${formatINR(r.lateFeePaise)} late fee` : r.billedDays < r.monthDays ? `${r.billedDays} of ${r.monthDays} days` : ""}
+                          {r.status === "VOID" ? r.voidReason : good.length ? good.map(paymentNote).join("; ") : r.utilitiesPaise ? `incl. ${formatINR(r.utilitiesPaise)} bills` : r.lateFeePaise ? `incl. ${formatINR(r.lateFeePaise)} late fee` : r.billedDays < r.monthDays ? `${r.billedDays} of ${r.monthDays} days` : ""}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex flex-col items-end gap-1.5">
                           <InvoicePill i={r} />
                           {open && (
-                            <div className="flex gap-1.5">
+                            <div className="flex max-w-[170px] flex-wrap justify-end gap-x-2 gap-y-1">
                               <RecordPaymentDialog invoice={r} trigger={<Button variant="link" size="sm" className="h-auto p-0 text-xs">Record payment</Button>} />
+                              {takesBills(r) && <AddBillDialog leases={active} invoice={r} trigger={<Button variant="link" size="sm" className="h-auto p-0 text-xs">Add bill</Button>} />}
                               {r.status === "ISSUED" && r.paidPaise === 0 && r.pendingPaise === 0 && (
                                 <ReasonDialog
                                   title={`Void ${r.number}?`}
@@ -155,6 +157,7 @@ function RentView() {
           )}
         </Panel>
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-6">
+          <UtilityBillsPanel leases={active} />
           <RentUpiPanel />
           <PayoutAccountPanel />
           <Panel className="gap-0">
