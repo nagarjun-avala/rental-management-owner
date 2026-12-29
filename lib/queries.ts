@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { EnquiryDTO, InvoiceFilter, InvoiceListDTO, LeaseDTO, ListingDTO, OwnerRentSummaryDTO, PayoutAccountDTO, PropertyDTO, RentUpiDTO } from "@/contracts";
 import { api } from "./api";
+import { currentFirst } from "./leases";
 
 export type OwnerListing = ListingDTO & { enquiryCount: number };
 
@@ -16,7 +17,7 @@ export const useListing = (id: string) => useQuery({ queryKey: ["listing", id], 
 export const useListingEnquiries = (id: string) =>
   useQuery({ queryKey: ["enquiries", id], queryFn: () => api<{ items: EnquiryDTO[] }>(`/listings/${id}/enquiries`) });
 export const useReceivedEnquiries = () => useQuery({ queryKey: ["enquiries", "all"], queryFn: () => api<{ items: EnquiryDTO[] }>("/enquiries/received") });
-export const useLeases = () => useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases") });
+export const useLeases = () => useQuery({ queryKey: ["leases"], queryFn: () => api<{ items: LeaseDTO[] }>("/leases"), select: currentFirst });
 export const useLease = (id: string) => useQuery({ queryKey: ["lease", id], queryFn: () => api<LeaseDTO>(`/leases/${id}`) });
 
 /** Joins properties with their live listing and open lease for portfolio views. */
