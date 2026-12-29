@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { ApplicantScore, TenantScoreBlock } from "@/components/OwnerScore";
 import { UserTrustBlock } from "@/components/trust";
 import { useTenantScore } from "@/lib/scores";
+import { isUpcoming } from "@/lib/leases";
 import { useInvoices, useLeases, useReceivedEnquiries } from "@/lib/queries";
 
 type Person = { key: string; name: string; sub: string; lease?: LeaseDTO; enquiry?: EnquiryDTO };
@@ -105,7 +106,7 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
 function TenantsView() {
   const leases = useLeases();
   const enquiries = useReceivedEnquiries();
-  const current = (leases.data?.items ?? []).filter((l) => ["ACTIVE", "NOTICE", "PENDING_TENANT"].includes(l.status));
+  const current = (leases.data?.items ?? []).filter((l) => ["ACTIVE", "NOTICE", "PENDING_TENANT"].includes(l.status) && !isUpcoming(l));
   const applicants = (enquiries.data?.items ?? []).filter((e) => e.listing.kind === "RENT" && ["NEW", "RESPONDED", "SHORTLISTED"].includes(e.status));
   const people: Person[] = [
     ...current.map((l) => ({ key: `l-${l.id}`, name: l.tenant.name, sub: `${l.property.title}${l.status === "PENDING_TENANT" ? " · lease sent" : ""}`, lease: l })),

@@ -46,17 +46,17 @@ function Reports() {
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-5">
             <Stat tone="hl" icon={<IndianRupeeIcon />} label="Received" value={formatINR(r.totals.receivedPaise)} sub={r.fyLabel} />
-            <Stat icon={<ReceiptIcon />} label="Billed" value={formatINR(r.totals.rentBilledPaise + r.totals.maintenanceBilledPaise + r.totals.lateFeesPaise)} sub={`Rent ${formatINR(r.totals.rentBilledPaise)}`} />
+            <Stat icon={<ReceiptIcon />} label="Billed" value={formatINR(r.totals.rentBilledPaise + r.totals.maintenanceBilledPaise + r.totals.utilitiesBilledPaise + r.totals.lateFeesPaise)} sub={`Rent ${formatINR(r.totals.rentBilledPaise)}`} />
             <Stat tone={r.totals.outstandingPaise ? "bad" : undefined} icon={<WalletIcon />} label="Outstanding" value={formatINR(r.totals.outstandingPaise)} sub="Unpaid invoices this year" />
             <Stat icon={<CalendarIcon />} label="Vacant days" value={String(r.totals.vacantDays)} sub={`${r.totals.occupiedDays} let days so far`} />
           </div>
           <Panel>
             <PanelTitle sub={`${r.from} to ${r.to}. Deposits are not income and are left out.`}>By property</PanelTitle>
             {r.rows.length ? (
-              <Table className="min-w-[860px]">
+              <Table className="min-w-[960px]">
                 <TableHeader>
                   <TableRow className="text-xs uppercase tracking-[.06em] hover:bg-transparent [&>th]:font-semibold [&>th]:text-muted-foreground">
-                    <TableHead>Property</TableHead><TableHead className="text-right">Rent billed</TableHead><TableHead className="text-right">Maintenance</TableHead><TableHead className="text-right">Late fees</TableHead>
+                    <TableHead>Property</TableHead><TableHead className="text-right">Rent billed</TableHead><TableHead className="text-right">Maintenance</TableHead><TableHead className="text-right">Utility bills</TableHead><TableHead className="text-right">Late fees</TableHead>
                     <TableHead className="text-right">Received</TableHead><TableHead className="text-right">Repair credits</TableHead><TableHead className="text-right">Deposit kept</TableHead><TableHead className="text-right">Outstanding</TableHead><TableHead className="text-right">Let / vacant days</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -66,6 +66,7 @@ function Reports() {
                       <TableCell className="font-semibold">{x.title}</TableCell>
                       <TableCell className="tabular text-right">{formatINR(x.rentBilledPaise)}</TableCell>
                       <TableCell className="tabular text-right">{formatINR(x.maintenanceBilledPaise)}</TableCell>
+                      <TableCell className="tabular text-right">{formatINR(x.utilitiesBilledPaise)}</TableCell>
                       <TableCell className="tabular text-right">{formatINR(x.lateFeesPaise)}</TableCell>
                       <TableCell className="tabular text-right font-semibold">{formatINR(x.receivedPaise)}</TableCell>
                       <TableCell className="tabular text-right">{formatINR(x.creditsPaise)}</TableCell>
@@ -80,6 +81,7 @@ function Reports() {
                     <TableCell className="font-semibold">Total</TableCell>
                     <TableCell className="tabular text-right">{formatINR(r.totals.rentBilledPaise)}</TableCell>
                     <TableCell className="tabular text-right">{formatINR(r.totals.maintenanceBilledPaise)}</TableCell>
+                    <TableCell className="tabular text-right">{formatINR(r.totals.utilitiesBilledPaise)}</TableCell>
                     <TableCell className="tabular text-right">{formatINR(r.totals.lateFeesPaise)}</TableCell>
                     <TableCell className="tabular text-right font-semibold">{formatINR(r.totals.receivedPaise)}</TableCell>
                     <TableCell className="tabular text-right">{formatINR(r.totals.creditsPaise)}</TableCell>

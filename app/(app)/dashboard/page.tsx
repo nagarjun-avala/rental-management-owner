@@ -16,6 +16,7 @@ import { api } from "@/lib/api";
 import { useAuth, RequireAuth } from "@/lib/auth";
 import { usePortfolio, useReceivedEnquiries, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { isUpcoming } from "@/lib/leases";
 
 // Time-based text is read on the client only: the server prerender can't know the visitor's clock,
 // and rendering it there causes a hydration mismatch (React #418).
@@ -41,7 +42,7 @@ function PortfolioView() {
   });
 
   const occupied = rows.filter((r) => r.occupied);
-  const rentRoll = (leases.data?.items ?? []).filter((l) => l.status === "ACTIVE" || l.status === "NOTICE").reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
+  const rentRoll = (leases.data?.items ?? []).filter((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l)).reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
   const fresh = (enquiries.data?.items ?? []).filter((e) => e.status === "NEW");
   const applicant = (enquiries.data?.items ?? []).find((e) => e.listing.kind === "RENT" && (e.status === "NEW" || e.status === "SHORTLISTED" || e.status === "RESPONDED"));
   const applicantListing = applicant && listings.data?.items.find((l) => l.id === applicant.listingId);

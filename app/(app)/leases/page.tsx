@@ -7,6 +7,8 @@ import { formatINR, label, type LeaseDTO } from "@/contracts";
 import { Avatar, ButtonLink, Empty, Loading, Page, PageTitle, Panel, Pill, Stat, toneFor } from "@/components/common";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useLeases } from "@/lib/queries";
+import { isUpcoming } from "@/lib/leases";
+import { Invites } from "@/components/Invites";
 import { cn } from "@/lib/utils";
 
 const fmt = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -24,7 +26,8 @@ function LeasesView() {
   const leases = useLeases();
   const [group, setGroup] = useState<Group>("ALL");
   const all = leases.data?.items ?? [];
-  const active = all.filter(GROUPS.ACTIVE.has);
+  // Money and renewal dates count the running lease, not its renewal that starts later.
+  const active = all.filter((l) => GROUPS.ACTIVE.has(l) && !isUpcoming(l));
   const offers = all.filter(GROUPS.OFFER.has);
   const ended = all.filter(GROUPS.ENDED.has);
   const next = [...active].sort((a, b) => a.endDate.localeCompare(b.endDate))[0];
@@ -43,6 +46,7 @@ function LeasesView() {
         <Stat label="Next renewal" icon={<CalendarIcon />} value={next ? fmt(next.endDate) : "—"} sub={next ? `${next.tenant.name} · ${next.property.title}` : "No active leases"} />
         <Stat label="Deposits held" icon={<ShieldCheckIcon />} value={formatINR(active.reduce((s, l) => s + l.depositPaise, 0))} sub={`Across ${active.length} ${active.length === 1 ? "lease" : "leases"}`} />
       </div>
+      <Invites />
       <Panel>
         <div role="tablist" aria-label="Filter leases" className="inline-flex w-fit flex-wrap gap-0.5 rounded-[10px] bg-muted p-1">
           {(Object.keys(GROUPS) as Group[]).map((g) => (
@@ -75,7 +79,7 @@ function LeasesView() {
                   <TableCell className="tabular">{fmt(l.startDate)} – {fmt(l.endDate)}</TableCell>
                   <TableCell className="tabular text-right">{formatINR(l.rentPaise)}</TableCell>
                   <TableCell className="tabular text-right">{formatINR(l.depositPaise)}</TableCell>
-                  <TableCell><Pill tone={toneFor(l.status)}>{l.status === "PENDING_TENANT" ? "Offer sent · awaiting tenant" : label(l.status)}</Pill></TableCell>
+                  <TableCell><Pill tone={toneFor(l.status)}>{l.status === "PENDING_TENANT" ? "Offer sent · awaiting tenant" : l.status === "ACTIVE" && isUpcoming(l) ? "Renewal signed" : label(l.status)}</Pill></TableCell>
                 </TableRow>
               ))}
             </TableBody>
