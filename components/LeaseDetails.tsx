@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CheckIcon } from "lucide-react";
 import { Avatar, BuildingArt, Field, PageTitle, Panel, PanelTitle, Pill, Row, toneFor } from "@/components/common";
 import { APP_NAME } from "@/lib/app-name";
+import { MessageButton } from "@/components/messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -47,6 +48,7 @@ export function LeaseDetails({ lease: l }: { lease: LeaseDTO }) {
         eyebrow="Lease"
         title={l.property.title}
         sub={`${l.property.addressLine1}, ${l.property.locality}, ${l.property.city} · with ${isOwnerApp ? l.tenant.name : l.owner.name}`}
+        action={l.status !== "DRAFT" ? <MessageButton userId={isOwnerApp ? l.tenant.id : l.owner.id} label={isOwnerApp ? "Message tenant" : "Message owner"} /> : undefined}
       />
       <div className="grid items-stretch gap-5 lg:grid-cols-[1fr_1.4fr]">
         <Panel className="card-feature">

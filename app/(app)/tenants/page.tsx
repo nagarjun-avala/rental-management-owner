@@ -5,6 +5,7 @@ import { useState } from "react";
 import { formatINR, label, type EnquiryDTO, type LeaseDTO } from "@/contracts";
 import { EnquiryList } from "@/components/EnquiryList";
 import { Avatar, ButtonLink, Callout, Panel, PanelTitle, Empty, Page, PageTitle, Pill, toneFor, PageLoading, LoadingRows } from "@/components/common";
+import { MessageButton } from "@/components/messages";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApplicantScore, TenantScoreBlock } from "@/components/OwnerScore";
@@ -90,7 +91,10 @@ function ApplicantDetail({ e }: { e: EnquiryDTO }) {
             <div className="text-sm text-muted-foreground">Applicant for {e.listing.title} · {e.fromUser.email}{e.phone ? ` · ${e.phone}` : ""}</div>
           </div>
         </div>
-        <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>
+        <div className="flex items-center gap-3">
+          <MessageButton userId={e.fromUser.id} label="Message" />
+          <Pill tone={toneFor(e.status)}>{label(e.status)}</Pill>
+        </div>
       </div>
       <Callout tone="muted"><span className="whitespace-pre-line text-foreground">{e.message}</span>{e.moveInDate && <div className="mt-1">Wants to move in {d(e.moveInDate)}</div>}</Callout>
       <ApplicantScore e={e} compact={false} />
