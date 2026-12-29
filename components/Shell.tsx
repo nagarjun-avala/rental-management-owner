@@ -24,7 +24,7 @@ import { LinesSkeleton } from "@/components/loading";
  * inside <Suspense> with SidebarFallback / TopbarFallback as the prerendered static shell.
  */
 
-export interface NavItem { href: string; label: string; icon: ReactNode; match?: string[] }
+export interface NavItem { href: string; label: string; icon: ReactNode; match?: string[]; badge?: ReactNode }
 
 function useActive() {
   const path = usePathname();
@@ -54,6 +54,7 @@ function SidebarBody({ nav, role, logoHref, card, onNavigate }: { nav: NavItem[]
             >
               {n.icon}
               <span>{n.label}</span>
+              {n.badge}
             </Link>
           );
         })}
