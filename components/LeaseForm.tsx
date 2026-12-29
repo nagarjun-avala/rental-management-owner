@@ -30,8 +30,14 @@ const addMonths = (iso: string, m: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Create (with tenant email) or edit a draft lease. Money in rupees on screen, paise on the wire. */
-export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initial?: LeaseDTO; defaults?: LeaseDefaults; onSubmit: (b: Record<string, unknown>) => Promise<unknown>; submitLabel: string }) {
+/**
+ * Create a lease (tenant by email, or an invite for someone with no account), edit a draft, or draft a renewal
+ * (`renewal` with `initial` as the starting terms). Money in rupees on screen, paise on the wire.
+ */
+export function LeaseForm({ initial, defaults, onSubmit, submitLabel, renewal }: { initial?: LeaseDTO; defaults?: LeaseDefaults; onSubmit: (b: Record<string, unknown>, invite: boolean) => Promise<unknown>; submitLabel: string; renewal?: boolean }) {
+  const creating = !initial && !renewal;
+  const [invite, setInvite] = useState(false);
+  const [email, setEmail] = useState(defaults?.tenantEmail ?? "");
   const [err, setErr] = useState<unknown>(null);
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
@@ -63,12 +69,17 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
       ackHoursNormal: n("ackHoursNormal"),
       terms: f.get("terms"),
     };
-    if (!initial) body.tenantEmail = f.get("tenantEmail");
+    if (creating && invite) {
+      const text = (k: string) => String(f.get(k) ?? "").trim() || undefined;
+      body.name = text("name");
+      body.email = email.trim() || undefined;
+      body.phone = String(f.get("phone") ?? "").replace(/[\s-]/g, "") || undefined;
+    } else if (creating) body.tenantEmail = email;
     setBusy(true);
     setErr(null);
     setFe({});
     try {
-      await onSubmit(body);
+      await onSubmit(body, creating && invite);
     } catch (e) {
       setErr(e);
       if (e instanceof ApiError) setFe(e.fieldErrors);
@@ -80,10 +91,24 @@ export function LeaseForm({ initial, defaults, onSubmit, submitLabel }: { initia
   const v = initial;
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      {!initial && (
-        <Field label="Tenant email" hint="The tenant needs a HomeLedger tenant account" error={fe.tenantEmail?.[0]}>
-          <Input name="tenantEmail" type="email" required defaultValue={defaults?.tenantEmail} className="max-w-md" />
-        </Field>
+      {creating && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="How to add the tenant">
+            <Button type="button" size="sm" variant={invite ? "outline" : "default"} aria-pressed={!invite} onClick={() => { setInvite(false); setErr(null); setFe({}); }}>They have a tenant account</Button>
+            <Button type="button" size="sm" variant={invite ? "default" : "outline"} aria-pressed={invite} onClick={() => { setInvite(true); setErr(null); setFe({}); }}>Invite them to sign up</Button>
+          </div>
+          {invite ? (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Their name" hint="Optional" error={fe.name?.[0]}><Input name="name" maxLength={80} /></Field>
+              <Field label="Email" error={fe.email?.[0]}><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label="Mobile number" hint="Give an email, a mobile number, or both" error={fe.phone?.[0]}><Input name="phone" type="tel" inputMode="tel" placeholder="98450 00000" /></Field>
+            </div>
+          ) : (
+            <Field label="Tenant email" hint="The email on their HomeLedger tenant account" error={fe.tenantEmail?.[0]}>
+              <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="max-w-md" />
+            </Field>
+          )}
+        </div>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Start date" error={fe.startDate?.[0]}><Input name="startDate" type="date" required defaultValue={start} /></Field>

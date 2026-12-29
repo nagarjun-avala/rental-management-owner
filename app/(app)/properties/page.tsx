@@ -7,6 +7,7 @@ import { formatINR, label } from "@/contracts";
 import { BuildingArt, ButtonLink, Empty, Eyebrow, Loading, Page, PageTitle, Panel, type Tone } from "@/components/common";
 import { useInvoices, usePortfolio } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { isUpcoming } from "@/lib/leases";
 
 type Filter = "ALL" | "LET" | "VACANT" | "SALE";
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -16,7 +17,7 @@ function PropertiesView() {
   const { rows, isLoading, leases } = usePortfolio();
   const overdueInv = useInvoices("OVERDUE");
   const [filter, setFilter] = useState<Filter>("ALL");
-  const rentRoll = (leases.data?.items ?? []).filter((l) => l.status === "ACTIVE" || l.status === "NOTICE").reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
+  const rentRoll = (leases.data?.items ?? []).filter((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l)).reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
   const kindOf = (r: (typeof rows)[number]): Filter => (r.occupied ? "LET" : r.listing?.kind === "SALE" ? "SALE" : "VACANT");
   const count = (f: Filter) => (f === "ALL" ? rows.length : rows.filter((r) => kindOf(r) === f).length);
   const shown = rows.filter((r) => filter === "ALL" || kindOf(r) === filter);

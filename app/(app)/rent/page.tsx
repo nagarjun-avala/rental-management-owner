@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useInvoices, useLeases, useRentSummary } from "@/lib/queries";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { isUpcoming } from "@/lib/leases";
 
 const TABS: [InvoiceFilter, string][] = [["ALL", "All"], ["OPEN", "Unpaid"], ["OVERDUE", "Overdue"], ["PAID", "Paid"], ["VOID", "Void"]];
 const bps = (n: number) => `${(n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`;
@@ -31,7 +32,7 @@ function Rules({ l }: { l: LeaseDTO }) {
 
 function RentView() {
   const leases = useLeases();
-  const active = (leases.data?.items ?? []).filter((l) => l.status === "ACTIVE" || l.status === "NOTICE");
+  const active = (leases.data?.items ?? []).filter((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l));
   const roll = active.reduce((s, l) => s + l.rentPaise + l.maintenancePaise, 0);
   const [tab, setTab] = useState<InvoiceFilter>("ALL");
   const invoices = useInvoices(tab);

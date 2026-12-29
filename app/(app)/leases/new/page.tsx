@@ -23,10 +23,10 @@ function NewLease() {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <Page narrow>
-      <PageTitle eyebrow="Leases / New lease" title="Draft a lease" sub={`${l.title} · Saved as a draft. Review it, then send it to the tenant to accept.`} />
+      <PageTitle eyebrow="Leases / New lease" title="Draft a lease" sub={`${l.title} · A lease is saved as a draft for you to send. An invite goes out right away, and the lease reaches them once they join.`} />
       <Panel>
         <LeaseForm
-          submitLabel="Save draft lease"
+          submitLabel="Save lease"
           defaults={{
             tenantEmail: sp.get("tenantEmail") ?? "",
             rentPaise: l.rentPaise,
@@ -35,7 +35,13 @@ function NewLease() {
             startDate: l.availableFrom > today ? l.availableFrom : today,
             months: l.minLeaseMonths,
           }}
-          onSubmit={async (body) => {
+          onSubmit={async (body, invite) => {
+            if (invite) {
+              await api("/invites", { method: "POST", json: { ...body, listingId } });
+              qc.invalidateQueries({ queryKey: ["invites"] });
+              router.push("/leases");
+              return;
+            }
             const lease = await api<LeaseDTO>("/leases", { method: "POST", json: { ...body, listingId, enquiryId } });
             qc.invalidateQueries({ queryKey: ["leases"] });
             router.push(`/leases/${lease.id}`);
