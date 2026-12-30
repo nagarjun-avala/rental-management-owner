@@ -6,6 +6,7 @@ import { ErrorText, Field } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "@/components/form-select";
+import { PinPicker } from "@/components/map/PinPicker";
 
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? undefined : Number(v));
 
@@ -13,6 +14,9 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
   const [err, setErr] = useState<unknown>(null);
   const [fe, setFe] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const hadPin = initial?.latitude != null && initial?.longitude != null;
+  const [cityHint, setCityHint] = useState(initial?.city);
+  const [pin, setPin] = useState(hadPin ? { latitude: initial!.latitude!, longitude: initial!.longitude! } : null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,6 +37,9 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
       totalFloors: num(f.get("totalFloors")),
       furnishing: f.get("furnishing"),
       amenities: String(f.get("amenities") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+      // No pin: leave it out on a new property; null removes the old one on an edit.
+      latitude: pin ? pin.latitude : hadPin ? null : undefined,
+      longitude: pin ? pin.longitude : hadPin ? null : undefined,
     };
     setBusy(true);
     setErr(null);
@@ -66,7 +73,7 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
           <Input name="locality" required defaultValue={v?.locality} placeholder="Indiranagar" />
         </Field>
         <Field label="City" error={fe.city?.[0]}>
-          <Input name="city" required defaultValue={v?.city} placeholder="Bengaluru" />
+          <Input name="city" required defaultValue={v?.city} placeholder="Bengaluru" onBlur={(e) => setCityHint(e.target.value)} />
         </Field>
         <Field label="State" error={fe.state?.[0]}>
           <Input name="state" required defaultValue={v?.state} placeholder="Karnataka" />
@@ -75,6 +82,8 @@ export function PropertyForm({ initial, onSubmit, submitLabel }: { initial?: Pro
           <Input name="pincode" required inputMode="numeric" pattern="[1-9][0-9]{5}" defaultValue={v?.pincode} />
         </Field>
       </div>
+      <PinPicker pin={pin} onChange={setPin} city={cityHint} />
+      {(fe.latitude?.[0] || fe.longitude?.[0]) && <p className="text-sm text-bad-fg">{fe.latitude?.[0] ?? fe.longitude?.[0]}</p>}
       <div className="grid gap-4 sm:grid-cols-3 md:grid-cols-6">
         <Field label="Bedrooms" error={fe.bedrooms?.[0]}><Input name="bedrooms" type="number" min={0} required defaultValue={v?.bedrooms ?? 2} /></Field>
         <Field label="Bathrooms" error={fe.bathrooms?.[0]}><Input name="bathrooms" type="number" min={0} required defaultValue={v?.bathrooms ?? 2} /></Field>

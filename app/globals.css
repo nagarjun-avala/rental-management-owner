@@ -548,3 +548,12 @@ html.glass .card-feature [data-slot="button"][data-variant="outline"] {
     transition: opacity 0.2s;
   }
 }
+
+/* ---------- Property pin picker (components/map) ---------- */
+.hl-map { z-index: 0; font: inherit; cursor: crosshair; }
+.dark .hl-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6); }
+.hl-drop-pin { background: none; border: 0; }
+.hl-drop-pin span {
+  display: block; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--primary); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(13, 18, 48, .35); cursor: grab;
+}
