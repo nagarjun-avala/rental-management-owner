@@ -12,6 +12,7 @@ import { BellIcon, DownloadIcon, IndianRupeeIcon, PlusIcon, UsersIcon, WalletIco
 import { useQuery } from "@tanstack/react-query";
 import type { MaintenanceSummaryDTO } from "@/contracts";
 import { Button } from "@/components/ui/button";
+import { NewYear2027 } from "@/components/new-year-2027";
 import { api } from "@/lib/api";
 import { useAuth, RequireAuth } from "@/lib/auth";
 import { usePortfolio, useReceivedEnquiries, useRentSummary } from "@/lib/queries";
@@ -89,6 +90,7 @@ function PortfolioView() {
           </>
         }
       />
+      <NewYear2027 message="Here’s to a smooth year for you, your homes and your tenants." />
 
       <RatingPrompts />
 
