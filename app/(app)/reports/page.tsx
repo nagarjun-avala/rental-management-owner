@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ProfitReport } from "@/components/profit-report";
 import { useQuery } from "@tanstack/react-query";
 import { formatINR, fyLabel, type OwnerIncomeReportDTO } from "@/contracts";
-import { Callout, ErrorText, Loading, Page, PageTitle, Panel, PanelTitle, Stat } from "@/components/common";
+import { Callout, ErrorText, Segmented, Loading, Page, PageTitle, Panel, PanelTitle, Stat } from "@/components/common";
 import { DownloadButton } from "@/components/trust";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
@@ -11,7 +12,7 @@ import { currentFy } from "@/lib/trust";
 import { CalendarIcon, IndianRupeeIcon, ReceiptIcon, WalletIcon } from "lucide-react";
 
 /** Phase 5: the owner's income statement per property and financial year, as a table, CSV or PDF. */
-function Reports() {
+function IncomeStatement({ switcher }: { switcher: ReactNode }) {
   const [fy, setFy] = useState(currentFy());
   const [propertyId, setPropertyId] = useState("");
   const props = useQuery({ queryKey: ["properties"], queryFn: () => api<{ items: { id: string; title: string }[] }>("/properties") });
@@ -27,6 +28,7 @@ function Reports() {
         sub="Rent billed and received per property for a financial year (April to March), with repair credits, late fees, deposit deductions and vacant days (counted from the day you added each home). Handy for your ITR and your CA."
         action={
           <>
+            {switcher}
             <select aria-label="Financial year" value={fy} onChange={(e) => setFy(Number(e.target.value))} className="h-10 rounded-[10px] border bg-card px-3 text-sm">
               {years.map((y) => <option key={y} value={y}>{fyLabel(y)}</option>)}
             </select>
@@ -100,6 +102,15 @@ function Reports() {
       )}
     </Page>
   );
+}
+
+type View = "profit" | "income";
+function Reports() {
+  const [view, setView] = useState<View>("profit");
+  const switcher = (
+    <Segmented<View> label="Report" value={view} onChange={setView} className="h-10" options={[{ value: "profit", label: "Profit" }, { value: "income", label: "Income statement" }]} />
+  );
+  return view === "profit" ? <ProfitReport switcher={switcher} /> : <IncomeStatement switcher={switcher} />;
 }
 
 export default function Page_() {

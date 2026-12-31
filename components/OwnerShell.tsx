@@ -1,6 +1,7 @@
 "use client";
-import { BadgeCheckIcon, BarChart3Icon, BuildingIcon, FileTextIcon, HomeIcon, IndianRupeeIcon, ListIcon, ShieldCheckIcon, StarIcon, UsersIcon, WrenchIcon } from "lucide-react";
+import { BadgeCheckIcon, BarChart3Icon, ReceiptIcon, BuildingIcon, FileTextIcon, HomeIcon, IndianRupeeIcon, ListIcon, MessageSquareIcon, ShieldCheckIcon, StarIcon, UsersIcon, WrenchIcon } from "lucide-react";
 import { useMyScore } from "@/lib/scores";
+import { UnreadBadge } from "./messages";
 import { SideCard, Sidebar, Topbar, type NavItem } from "./Shell";
 
 const NAV: NavItem[] = [
@@ -8,8 +9,10 @@ const NAV: NavItem[] = [
   { href: "/properties", label: "Properties", icon: <BuildingIcon /> },
   { href: "/listings", label: "Listings", icon: <ListIcon /> },
   { href: "/tenants", label: "Tenants", icon: <UsersIcon />, match: ["/enquiries"] },
+  { href: "/messages", label: "Messages", icon: <MessageSquareIcon />, badge: <UnreadBadge /> },
   { href: "/rent", label: "Rent", icon: <IndianRupeeIcon /> },
   { href: "/maintenance", label: "Maintenance", icon: <WrenchIcon /> },
+  { href: "/expenses", label: "Expenses", icon: <ReceiptIcon /> },
   { href: "/leases", label: "Leases", icon: <FileTextIcon /> },
   { href: "/reviews", label: "Reviews", icon: <StarIcon /> },
   { href: "/reports", label: "Reports", icon: <BarChart3Icon /> },
